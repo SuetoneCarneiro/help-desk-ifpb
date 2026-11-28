@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 from django.views.generic import DetailView, ListView
 
@@ -8,8 +8,9 @@ from accounts.models import User
 from accounts.permissions import RoleRequiredMixin, role_required
 
 from . import services
-from .forms import TicketOpenForm
+from .forms import TicketCancelForm, TicketOpenForm
 from .models import Ticket
+from .policies import can_cancel_ticket
 
 
 @require_http_methods(["GET", "POST"])
@@ -52,3 +53,34 @@ class TicketDetailView(LoginRequiredMixin, VisibleTicketsMixin, DetailView):
 
     Chamado fora do ``visible_to`` do usuário dá 404: não revela que ele existe.
     """
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        ticket = self.object
+        # O botão só aparece quando o serviço aceitaria; quem garante é o serviço.
+        context["can_cancel"] = (
+            can_cancel_ticket(self.request.user, ticket) and ticket.is_cancellable
+        )
+        if context["can_cancel"]:
+            context["cancel_form"] = TicketCancelForm()
+        return context
+
+
+@require_http_methods(["POST"])
+@role_required(User.Role.SOLICITANTE)
+def ticket_cancel(request, pk):
+    """US3: cancela o chamado. Regra em ``services.cancel_ticket``.
+
+    Outro papel → 403 (``role_required``); chamado que o usuário não enxerga
+    → 404 (``visible_to``); regra recusou → volta ao detalhe com a mensagem.
+    """
+    ticket = get_object_or_404(Ticket.objects.visible_to(request.user), pk=pk)
+    try:
+        services.cancel_ticket(
+            user=request.user, ticket=ticket, reason=request.POST.get("reason", "")
+        )
+    except services.TicketRuleError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, f"Chamado #{ticket.pk} cancelado.")
+    return redirect("tickets:detail", pk=ticket.pk)

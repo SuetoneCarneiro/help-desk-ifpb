@@ -91,3 +91,93 @@ class OpenTicketTests(TestCase):
                 with self.assertRaises(PermissionDenied):
                     self.abrir(requester=user)
                 self.assertFalse(Ticket.objects.exists())
+
+
+class CancelTicketTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.ana = criar_usuario("ana")
+        cls.bia = criar_usuario("bia")
+        cls.coord = criar_usuario("coord", Role.COORDENADOR)
+        cls.tecnico = criar_usuario("tec", Role.TECNICO)
+        cls.local, cls.tipo = criar_local_e_tipo()
+
+    def chamado(self, status=Status.ABERTO):
+        return criar_chamado(self.ana, self.local, self.tipo, status, self.tecnico)
+
+    def cancelar(self, ticket, user=None, reason="  Resolvi sozinho.  "):
+        return services.cancel_ticket(
+            user=user or self.ana, ticket=ticket, reason=reason
+        )
+
+    def assert_inalterado(self, ticket):
+        antes = ticket.status
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, antes)
+        self.assertIsNone(ticket.canceled_at)
+        self.assertEqual(ticket.cancellation_reason, "")
+
+    def test_cancela_aberto_e_atribuido_com_data_e_motivo(self):
+        for status in Ticket.CANCELLABLE_STATUSES:
+            with self.subTest(status=status):
+                ticket = self.chamado(status)
+                self.cancelar(ticket)
+                ticket.refresh_from_db()
+                self.assertEqual(ticket.status, Status.CANCELADO)
+                self.assertIsNotNone(ticket.canceled_at)
+                self.assertEqual(ticket.cancellation_reason, "Resolvi sozinho.")
+
+    def test_atribuido_cancelado_guarda_o_tecnico_e_sai_da_carga_dele(self):
+        ticket = self.chamado(Status.ATRIBUIDO)
+        self.assertEqual(self.tecnico.assigned_tickets.technician_load().count(), 1)
+        self.cancelar(ticket)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.technician, self.tecnico)
+        self.assertEqual(self.tecnico.assigned_tickets.technician_load().count(), 0)
+
+    def test_recusa_sem_motivo_sem_gravar(self):
+        for motivo in ("", "   \n "):
+            with self.subTest(motivo=repr(motivo)):
+                ticket = self.chamado()
+                with self.assertRaisesMessage(services.TicketRuleError, "motivo"):
+                    self.cancelar(ticket, reason=motivo)
+                self.assert_inalterado(ticket)
+
+    def test_recusa_status_que_nao_permitem_cancelar_sem_gravar(self):
+        for status in (Status.EM_ANDAMENTO, Status.CONCLUIDO, Status.RECUSADO):
+            with self.subTest(status=status):
+                ticket = self.chamado(status)
+                with self.assertRaisesMessage(
+                    services.TicketRuleError, "abertos ou atribuídos"
+                ):
+                    self.cancelar(ticket)
+                self.assert_inalterado(ticket)
+
+    def test_recusa_cancelar_de_novo(self):
+        ticket = self.chamado()
+        self.cancelar(ticket)
+        with self.assertRaises(services.TicketRuleError):
+            self.cancelar(ticket, reason="Outro motivo.")
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.cancellation_reason, "Resolvi sozinho.")
+
+    def test_quem_nao_e_o_dono_recebe_acesso_negado_sem_gravar(self):
+        for user in (self.bia, self.coord, self.tecnico):
+            with self.subTest(user=user.username):
+                ticket = self.chamado()
+                with self.assertRaises(PermissionDenied):
+                    self.cancelar(ticket, user=user)
+                self.assert_inalterado(ticket)
+
+    def test_instancia_velha_e_reconferida_no_banco(self):
+        """A tela carregou o chamado aberto; o técnico iniciou antes do envio."""
+        ticket = self.chamado(Status.ATRIBUIDO)
+        Ticket.objects.filter(pk=ticket.pk).update(status=Status.EM_ANDAMENTO)
+        self.assertEqual(
+            ticket.status, Status.ATRIBUIDO
+        )  # a instância ainda está velha
+        with self.assertRaises(services.TicketRuleError):
+            self.cancelar(ticket)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, Status.EM_ANDAMENTO)
+        self.assertIsNone(ticket.canceled_at)

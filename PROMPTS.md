@@ -87,3 +87,13 @@ URLs de integração passaram a incluir os destinos do menu. Conferi no
 navegador o painel do solicitante, o menu móvel, o formulário de abertura
 e a listagem vazia. Os 87 testes passaram com --shuffle, a cobertura do
 Python ficou em 100% e a esteira local passou.
+
+## 2026-11-28 — Suetone — cancelamento de chamados com motivo (SU06)
+
+Ferramenta: Claude Code.
+
+Prompt:
+> O front foi iniciado. Verifique o estado atual do repositório. Vamos trabalhar no cancelamento de chamados agora (SU06). Sugira o plano [...] 404 para um chamado de outro solicitante, outro técnico ou inexistente e 403 para papel que não permite a ação. O card no trello não pede motivo do cancelamento. Adicione isso
+
+Resultado: aceito com ajustes
+ serviço `cancel_ticket` (dono, status aberto/atribuído, motivo obrigatório, releitura com trava), campo `cancellation_reason` e migration `0002`, `Ticket.is_cancellable`, rota POST de cancelamento com modal da PA01 no detalhe, testes, plano em `docs/plano-su06-cancelamento.md`; regra 404/403 registrada no `CLAUDE.md` e na convenção da SU03.

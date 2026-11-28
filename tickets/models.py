@@ -147,6 +147,8 @@ class Ticket(models.Model):
     due_at = models.DateTimeField("prazo", null=True, blank=True)
 
     refusal_reason = models.TextField("motivo da recusa", blank=True)
+    # Acréscimo ao card SU06: obrigatório ao cancelar (regra em services.cancel_ticket).
+    cancellation_reason = models.TextField("motivo do cancelamento", blank=True)
     resolution = models.TextField("descrição do atendimento", blank=True)
 
     created_at = models.DateTimeField("aberto em", auto_now_add=True)
@@ -196,6 +198,11 @@ class Ticket(models.Model):
     def deadline_for(cls, priority: int, start: datetime) -> datetime:
         """Prazo de atendimento a partir da atribuição, conforme a prioridade."""
         return start + cls.DEADLINE_BY_PRIORITY[cls.Priority(priority)]
+
+    @property
+    def is_cancellable(self) -> bool:
+        """US3: o status ainda permite cancelar (aberto ou atribuído)."""
+        return self.status in self.CANCELLABLE_STATUSES
 
     def is_overdue(self, now: datetime | None = None) -> bool:
         """Em atendimento e com o prazo vencido (US6)."""

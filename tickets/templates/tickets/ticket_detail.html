@@ -3,8 +3,8 @@
 {% comment %}
   Versão mínima do back-end (SU05). O PA05 troca HTML e CSS mantendo o contrato:
   ticket, com os campos do model, get_status_display / get_priority_display e
-  is_overdue. Os botões de ação (cancelar, atribuir, iniciar, concluir) entram
-  aqui nos cards deles.
+  is_overdue; can_cancel e cancel_form (SU06). Os outros botões de ação (atribuir,
+  iniciar, concluir) entram aqui nos cards deles.
 {% endcomment %}
 
 {% block title %}Chamado #{{ ticket.pk }} — Help Desk IFPB{% endblock %}
@@ -47,6 +47,10 @@
       <dt>Cancelado em</dt>
       <dd>{{ ticket.canceled_at|date:"d/m/Y H:i" }}</dd>
     {% endif %}
+    {% if ticket.cancellation_reason %}
+      <dt>Motivo do cancelamento</dt>
+      <dd>{{ ticket.cancellation_reason|linebreaksbr }}</dd>
+    {% endif %}
     {% if ticket.refused_at %}
       <dt>Recusado em</dt>
       <dd>{{ ticket.refused_at|date:"d/m/Y H:i" }}</dd>
@@ -56,6 +60,17 @@
       <dd>{{ ticket.refusal_reason|linebreaksbr }}</dd>
     {% endif %}
   </dl>
+
+  {% if can_cancel %}
+    <p>
+      <button class="button button-secondary" type="button" data-open-dialog="cancelar-chamado">
+        Cancelar chamado
+      </button>
+    </p>
+    {% with numero=ticket.pk|stringformat:"s" %}
+      {% include "components/modal.html" with modal_id="cancelar-chamado" title="Cancelar chamado #"|add:numero body_template="tickets/partials/cancel_form.html" %}
+    {% endwith %}
+  {% endif %}
 
   {% if user.is_solicitante %}
     <p><a href="{% url 'tickets:list' %}">Voltar para meus chamados</a></p>

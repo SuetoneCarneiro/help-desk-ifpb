@@ -80,14 +80,14 @@ docs/plano-su03-permissoes.md          este arquivo (a matriz é a referência p
 
 | Situação | O que o código faz | Resposta |
 | --- | --- | --- |
-| Papel não pode a operação (ex.: técnico tenta atribuir) | view com `role_required` / `RoleRequiredMixin` | 403 |
-| Papel pode, mas não **esse** chamado (ex.: cancelar o de outra pessoa) | serviço chama `ensure(can_cancel_ticket(user, ticket))` → `PermissionDenied` | 403 |
-| Chamado fora do que o usuário enxerga (detalhe de chamado alheio) | view busca com `get_object_or_404(Ticket.objects.visible_to(user), pk=pk)` | 404 |
-| Autorizado, mas a regra de negócio recusa (status errado, limite de 5, descrição curta) | serviço levanta erro de regra; a view mostra a mensagem | 200 com mensagem, ou 302 de volta |
+| Papel não permite a operação (ex.: técnico tenta atribuir, coordenador tenta cancelar) | view com `role_required` / `RoleRequiredMixin`; o serviço repete com `ensure(...)` | 403 |
+| Chamado que o usuário **não enxerga**: de outro solicitante, de outro técnico ou inexistente | view busca com `get_object_or_404(Ticket.objects.visible_to(user), pk=pk)` | 404 |
+| Enxerga, mas não pode agir **nesse** chamado (ex.: coordenador vê, mas não cancela) | serviço chama `ensure(can_...(user, ticket))` → `PermissionDenied` | 403 |
+| Autorizado, mas a regra de negócio recusa (status errado, limite de 5, descrição curta) | serviço levanta `TicketRuleError`; a view mostra a mensagem | 200 com mensagem, ou 302 de volta |
 
 Em todos os casos de recusa, o teste de integração do card confere a resposta **e** que o banco não mudou.
 
-> **Decisão adotada (revisável na SU05) — 404 ou 403 para chamado de outra pessoa.** O 404 não revela que o chamado existe (padrão de segurança). O 403 segue a letra do card ("resposta de acesso negado"). Ficou assim: 404 na **consulta** (SU05) e 403 nas **operações** (cancelar, iniciar, concluir), porque ali o usuário já viu o chamado na própria lista. A SU03 não cria views, então a decisão só passa a valer no código a partir da SU05.
+> **Regra revisada em 28/11 (SU06) — 404 ou 403.** A primeira versão desta tabela dava 403 para "cancelar o chamado de outra pessoa". Isso desfaria a proteção da SU05: bastaria um `POST /chamados/7/cancelar/` para descobrir que o #7 existe. A regra, para todo o sistema, ficou assim: **404 para chamado que o usuário não enxerga** (de outro solicitante, de outro técnico ou inexistente) e **403 para papel que não permite a ação**.
 
 ## Testes
 

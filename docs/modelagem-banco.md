@@ -48,6 +48,7 @@ erDiagram
         smallint priority "1 a 4, nulo até a atribuição"
         datetime due_at "prazo"
         text refusal_reason
+        text cancellation_reason "acrescentado na SU06"
         text resolution
         datetime created_at
         datetime updated_at
@@ -72,6 +73,12 @@ erDiagram
 - `CheckConstraint`: em `ATRIBUIDO`, `EM_ANDAMENTO` e `CONCLUIDO` o chamado **precisa** ter técnico e prioridade.
 - `on_delete=PROTECT` em todas as FKs: apagar usuário, local ou tipo com chamados vinculados é recusado (preserva o histórico da US7).
 - Índices em `status`, `(technician, status)` e `(requester, status)` — as contagens das recusas e as filas por papel filtram exatamente por esses pares.
+
+## Alterações depois do SU01
+
+| Card | Migration | Mudança |
+| --- | --- | --- |
+| SU06 | `tickets/0002_ticket_cancellation_reason` | Campo `cancellation_reason` (motivo do cancelamento). `blank=True` no banco; a obrigatoriedade ao cancelar fica em `services.cancel_ticket`. `AddField` com padrão `""`: os bancos existentes migram sem perder dados. |
 
 ## O que fica para os próximos cards
 
