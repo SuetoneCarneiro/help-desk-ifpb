@@ -13,3 +13,12 @@ class TicketOpenForm(forms.ModelForm):
     class Meta:
         model = Ticket
         fields = ("location", "category", "description")
+
+
+class TicketCancelForm(forms.Form):
+    """US3: confirmação do cancelamento, com o motivo (acréscimo ao card SU06)."""
+
+    reason = forms.CharField(
+        label="Motivo do cancelamento",
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )

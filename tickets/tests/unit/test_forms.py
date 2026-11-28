@@ -1,6 +1,6 @@
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
-from tickets.forms import TicketOpenForm
+from tickets.forms import TicketCancelForm, TicketOpenForm
 from tickets.tests.factories import criar_local_e_tipo
 
 
@@ -34,3 +34,13 @@ class TicketOpenFormTests(TestCase):
             {"location": 999, "category": self.tipo.pk, "description": "Sem rede."}
         )
         self.assertIn("location", form.errors)
+
+
+class TicketCancelFormTests(SimpleTestCase):
+    def test_motivo_e_obrigatorio(self):
+        for motivo in ("", "   "):
+            with self.subTest(motivo=repr(motivo)):
+                self.assertIn("reason", TicketCancelForm({"reason": motivo}).errors)
+
+    def test_valido_com_motivo(self):
+        self.assertTrue(TicketCancelForm({"reason": "Já resolveram."}).is_valid())

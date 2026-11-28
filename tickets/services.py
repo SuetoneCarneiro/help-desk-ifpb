@@ -12,11 +12,12 @@ qualquer porta de entrada (tela, admin, shell ou API).
 """
 
 from django.db import transaction
+from django.utils import timezone
 
 from accounts.models import User
 
 from .models import Ticket
-from .policies import can_open_ticket, ensure
+from .policies import can_cancel_ticket, can_open_ticket, ensure
 
 
 class TicketRuleError(Exception):
@@ -54,3 +55,32 @@ def open_ticket(*, requester, location, category, description: str) -> Ticket:
             category=category,
             description=description,
         )
+
+
+def cancel_ticket(*, user, ticket: Ticket, reason: str) -> Ticket:
+    """US3: o solicitante dono cancela um chamado aberto ou atribuído.
+
+    O motivo é obrigatório (acréscimo ao card SU06). O chamado é relido com
+    trava antes de conferir o status: se o técnico iniciou o atendimento depois
+    de a tela carregar, o cancelamento é recusado.
+    """
+    ensure(can_cancel_ticket(user, ticket), "Só quem abriu o chamado pode cancelá-lo.")
+
+    reason = (reason or "").strip()
+    if not reason:
+        raise TicketRuleError("Informe o motivo do cancelamento.")
+
+    with transaction.atomic():
+        ticket = Ticket.objects.select_for_update().get(pk=ticket.pk)
+        if not ticket.is_cancellable:
+            raise TicketRuleError(
+                "Só é possível cancelar chamados abertos ou atribuídos. "
+                f"Este está {ticket.get_status_display().lower()}."
+            )
+        ticket.status = Ticket.Status.CANCELADO
+        ticket.canceled_at = timezone.now()
+        ticket.cancellation_reason = reason
+        ticket.save(
+            update_fields=["status", "canceled_at", "cancellation_reason", "updated_at"]
+        )
+    return ticket

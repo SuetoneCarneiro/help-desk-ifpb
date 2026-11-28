@@ -151,3 +151,13 @@ class TicketIsOverdueTests(SimpleTestCase):
         for ticket in casos:
             with self.subTest(status=ticket.status):
                 self.assertFalse(ticket.is_overdue(now=self.agora))
+
+
+class TicketIsCancellableTests(SimpleTestCase):
+    def test_so_aberto_e_atribuido_podem_ser_cancelados(self):
+        for status in Ticket.Status.values:
+            with self.subTest(status=status):
+                self.assertEqual(
+                    Ticket(status=status).is_cancellable,
+                    status in (Ticket.Status.ABERTO, Ticket.Status.ATRIBUIDO),
+                )
