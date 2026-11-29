@@ -115,5 +115,5 @@ Ferramenta: Cursor.
 Prompt:
 > [Task] PL11 — Estruturação dos testes unitários e de integração (US1–US10) [...] O que você recomenda implementar primeiro? [Decisão: manter a organização por app e implementar só a matriz US1–US10.]
 
-Resultado: <!-- preencher: aceito como veio / aceito com ajustes / descartado -->
+Resultado: aceito com ajustes — mantive a organização por app em vez da pasta `tests/` única do card e implementei só a matriz; o hook contra testes desabilitados, o teste do banco isolado e a seção de testes no README, também sugeridos, ficaram de fora por decisão minha.
 auditoria da suíte (148 testes, separação `unit/`/`integration/` por app, nenhum teste desabilitado, banco de teste em memória) e `docs/plano-pl11-testes.md` com a correspondência card → arquivos, a matriz US1–US10 (caminho feliz e recusa, por camada) e o checklist dos testes das Recusas 2 e 3.
