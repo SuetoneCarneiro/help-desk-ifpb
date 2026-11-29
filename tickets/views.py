@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.utils.formats import date_format
 from django.views.decorators.http import require_http_methods
 from django.views.generic import DetailView, ListView
 
@@ -8,9 +10,14 @@ from accounts.models import User
 from accounts.permissions import RoleRequiredMixin, role_required
 
 from . import services
-from .forms import TicketCancelForm, TicketOpenForm
+from .forms import (
+    TicketAssignForm,
+    TicketCancelForm,
+    TicketOpenForm,
+    TicketQueueFilterForm,
+)
 from .models import Ticket
-from .policies import can_cancel_ticket
+from .policies import can_assign_ticket, can_cancel_ticket
 
 
 @require_http_methods(["GET", "POST"])
@@ -63,6 +70,9 @@ class TicketDetailView(LoginRequiredMixin, VisibleTicketsMixin, DetailView):
         )
         if context["can_cancel"]:
             context["cancel_form"] = TicketCancelForm()
+        context["can_assign"] = (
+            can_assign_ticket(self.request.user) and ticket.is_assignable
+        )
         return context
 
 
@@ -84,3 +94,63 @@ def ticket_cancel(request, pk):
     else:
         messages.success(request, f"Chamado #{ticket.pk} cancelado.")
     return redirect("tickets:detail", pk=ticket.pk)
+
+
+class TicketQueueView(RoleRequiredMixin, VisibleTicketsMixin, ListView):
+    """US4: fila do coordenador, com os chamados abertos e os filtros.
+
+    Os filtros chegam por GET (``?category=2&waiting=3d``) e a paginação os mantém.
+    """
+
+    allowed_roles = (User.Role.COORDENADOR,)
+    paginate_by = 20
+    template_name = "tickets/ticket_queue.html"
+
+    def get_queryset(self):
+        self.filter_form = TicketQueueFilterForm(self.request.GET)
+        return self.filter_form.apply(super().get_queryset().queue())
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["filter_form"] = self.filter_form
+        return context
+
+
+@require_http_methods(["GET", "POST"])
+@role_required(User.Role.COORDENADOR)
+def ticket_assign(request, pk):
+    """US4: atribui técnico e prioridade. Regra em ``services.assign_ticket``.
+
+    Outro papel → 403 (``role_required``); chamado inexistente → 404; regra
+    recusou (Recusa 1, status) → a página volta com a mensagem no form.
+    """
+    ticket = get_object_or_404(
+        Ticket.objects.visible_to(request.user).select_related(
+            "requester", "location", "category"
+        ),
+        pk=pk,
+    )
+    if request.method == "GET" and not ticket.is_assignable:
+        messages.error(request, "Só chamados abertos podem ser atribuídos.")
+        return redirect("tickets:detail", pk=ticket.pk)
+
+    form = TicketAssignForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            ticket = services.assign_ticket(
+                user=request.user, ticket=ticket, **form.cleaned_data
+            )
+        except services.TicketRuleError as error:
+            form.add_error(None, str(error))
+        else:
+            name = ticket.technician.get_full_name() or ticket.technician.username
+            due = date_format(timezone.localtime(ticket.due_at), "d/m/Y H:i")
+            messages.success(
+                request,
+                f"Chamado #{ticket.pk} atribuído a {name} "
+                f"(prioridade {ticket.get_priority_display()}, prazo {due}).",
+            )
+            return redirect("tickets:queue")
+    return render(
+        request, "tickets/ticket_assign.html", {"ticket": ticket, "form": form}
+    )

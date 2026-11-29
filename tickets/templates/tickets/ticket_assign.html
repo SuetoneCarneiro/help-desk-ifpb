@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% comment %}
+  Versão mínima do back-end (SU07). O PA09 troca HTML e CSS (ou leva para um modal)
+  mantendo o contrato: POST para tickets:assign com csrf_token, technician (id) e
+  priority (1 a 4). O rótulo de cada técnico já traz a carga ("3 de 5 ordens");
+  form.non_field_errors traz a recusa da regra (Recusa 1: limite de 5 ordens).
+{% endcomment %}
+
+{% block title %}Atribuir chamado #{{ ticket.pk }} — Help Desk IFPB{% endblock %}
+
+{% block content %}
+  <h1>Atribuir chamado #{{ ticket.pk }}</h1>
+
+  <dl>
+    <dt>Solicitante</dt>
+    <dd>{{ ticket.requester.get_full_name|default:ticket.requester.username }}</dd>
+    <dt>Local</dt>
+    <dd>{{ ticket.location }}</dd>
+    <dt>Tipo de equipamento</dt>
+    <dd>{{ ticket.category }}</dd>
+    <dt>Descrição do problema</dt>
+    <dd>{{ ticket.description|linebreaksbr }}</dd>
+    <dt>Aberto em</dt>
+    <dd>{{ ticket.created_at|date:"d/m/Y H:i" }} (há {{ ticket.created_at|timesince }})</dd>
+  </dl>
+
+  <form method="post" action="{% url 'tickets:assign' ticket.pk %}">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% include "components/field.html" with field=form.technician %}
+    {% include "components/field.html" with field=form.priority %}
+    <p>O prazo é calculado pela prioridade: urgente 4 h, alta 24 h, média 72 h e baixa 120 h a partir da atribuição.</p>
+    <button class="button" type="submit">Atribuir</button>
+  </form>
+
+  <p><a href="{% url 'tickets:queue' %}">Voltar para a fila</a></p>
+{% endblock %}

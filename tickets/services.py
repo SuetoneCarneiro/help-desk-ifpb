@@ -17,7 +17,7 @@ from django.utils import timezone
 from accounts.models import User
 
 from .models import Ticket
-from .policies import can_cancel_ticket, can_open_ticket, ensure
+from .policies import can_assign_ticket, can_cancel_ticket, can_open_ticket, ensure
 
 
 class TicketRuleError(Exception):
@@ -82,5 +82,60 @@ def cancel_ticket(*, user, ticket: Ticket, reason: str) -> Ticket:
         ticket.cancellation_reason = reason
         ticket.save(
             update_fields=["status", "canceled_at", "cancellation_reason", "updated_at"]
+        )
+    return ticket
+
+
+def assign_ticket(*, user, ticket: Ticket, technician, priority: int) -> Ticket:
+    """US4: o coordenador atribui um chamado aberto a um técnico, com prioridade.
+
+    O prazo sai da prioridade (``Ticket.deadline_for``). **Recusa 1**: o técnico
+    que já tem ``Ticket.MAX_LOAD_PER_TECHNICIAN`` ordens atribuídas ou em
+    andamento não recebe outra.
+    """
+    ensure(can_assign_ticket(user), "Só o coordenador atribui chamados.")
+
+    if technician is None or not technician.is_tecnico or not technician.is_active:
+        raise TicketRuleError("Escolha um técnico de TI ativo.")
+    if priority not in Ticket.Priority.values:
+        raise TicketRuleError("Escolha a prioridade do chamado.")
+
+    with transaction.atomic():
+        # Trava o técnico antes de contar a carga: duas atribuições ao mesmo
+        # tempo não passam juntas pela contagem (mesma técnica da SU04). A ordem
+        # das travas é sempre técnico e depois chamado.
+        User.objects.select_for_update().get(pk=technician.pk)
+        # Relê o chamado: ele pode ter sido cancelado ou atribuído depois de a
+        # tela carregar.
+        ticket = Ticket.objects.select_for_update().get(pk=ticket.pk)
+        if not ticket.is_assignable:
+            raise TicketRuleError(
+                "Só chamados abertos podem ser atribuídos. "
+                f"Este está {ticket.get_status_display().lower()}."
+            )
+        load = Ticket.objects.filter(technician=technician).technician_load().count()
+        if load >= Ticket.MAX_LOAD_PER_TECHNICIAN:
+            name = technician.get_full_name() or technician.username
+            raise TicketRuleError(
+                f"{name} já tem {Ticket.MAX_LOAD_PER_TECHNICIAN} ordens atribuídas "
+                "ou em andamento. Escolha outro técnico ou aguarde a conclusão de "
+                "uma delas."
+            )
+
+        now = timezone.now()
+        ticket.technician = technician
+        ticket.priority = priority
+        ticket.status = Ticket.Status.ATRIBUIDO
+        ticket.assigned_at = now
+        ticket.due_at = Ticket.deadline_for(priority, now)
+        ticket.save(
+            update_fields=[
+                "technician",
+                "priority",
+                "status",
+                "assigned_at",
+                "due_at",
+                "updated_at",
+            ]
         )
     return ticket

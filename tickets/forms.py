@@ -1,6 +1,13 @@
-from django import forms
+from datetime import datetime, timedelta
+from types import MappingProxyType
 
-from .models import Ticket
+from django import forms
+from django.db.models import Count, Q
+from django.utils import timezone
+
+from accounts.models import User
+
+from .models import Category, Location, Ticket
 
 
 class TicketOpenForm(forms.ModelForm):
@@ -22,3 +29,97 @@ class TicketCancelForm(forms.Form):
         label="Motivo do cancelamento",
         widget=forms.Textarea(attrs={"rows": 3}),
     )
+
+
+class TicketQueueFilterForm(forms.Form):
+    """US4: filtros da fila do coordenador (enviados por GET).
+
+    Todos são opcionais. Um valor inválido vira erro do form e aquele filtro é
+    ignorado; os outros continuam valendo.
+    """
+
+    WAITING_CHOICES = (
+        ("", "Qualquer"),
+        ("24h", "Mais de 24 horas"),
+        ("3d", "Mais de 3 dias"),
+        ("7d", "Mais de 7 dias"),
+    )
+    WAITING_PERIODS = MappingProxyType(
+        {
+            "24h": timedelta(hours=24),
+            "3d": timedelta(days=3),
+            "7d": timedelta(days=7),
+        }
+    )
+
+    category = forms.ModelChoiceField(
+        Category.objects.all(),
+        label="Tipo de equipamento",
+        required=False,
+        empty_label="Todos",
+    )
+    location = forms.ModelChoiceField(
+        Location.objects.all(), label="Local", required=False, empty_label="Todos"
+    )
+    waiting = forms.ChoiceField(
+        label="Tempo de espera", choices=WAITING_CHOICES, required=False
+    )
+
+    def apply(self, queryset, now: datetime | None = None):
+        """Aplica ao queryset os filtros que passaram na validação."""
+        self.is_valid()
+        data = self.cleaned_data
+        if data.get("category"):
+            queryset = queryset.filter(category=data["category"])
+        if data.get("location"):
+            queryset = queryset.filter(location=data["location"])
+        if data.get("waiting"):
+            limit = (now or timezone.now()) - self.WAITING_PERIODS[data["waiting"]]
+            queryset = queryset.filter(created_at__lte=limit)
+        return queryset
+
+
+def technicians_with_load():
+    """Técnicos ativos, cada um com ``load``: quantas ordens conta na Recusa 1."""
+    return (
+        User.objects.filter(role=User.Role.TECNICO, is_active=True)
+        .annotate(
+            load=Count(
+                "assigned_tickets",
+                filter=Q(assigned_tickets__status__in=Ticket.TECHNICIAN_LOAD_STATUSES),
+            )
+        )
+        .order_by("first_name", "username")
+    )
+
+
+class TechnicianChoiceField(forms.ModelChoiceField):
+    """Mostra a carga ao lado do nome, para o coordenador ver quem está livre."""
+
+    def label_from_instance(self, obj):
+        name = obj.get_full_name() or obj.username
+        label = f"{name} — {obj.load} de {Ticket.MAX_LOAD_PER_TECHNICIAN} ordens"
+        if obj.load >= Ticket.MAX_LOAD_PER_TECHNICIAN:
+            label += " (no limite)"
+        return label
+
+
+class TicketAssignForm(forms.Form):
+    """US4: técnico responsável e prioridade. O prazo sai da prioridade.
+
+    O técnico no limite continua na lista (com a carga no rótulo): quem recusa
+    é o serviço, e a recusa precisa poder ser vista pela tela.
+    """
+
+    technician = TechnicianChoiceField(
+        queryset=User.objects.none(), label="Técnico responsável"
+    )
+    priority = forms.TypedChoiceField(
+        label="Prioridade",
+        choices=(("", "---------"), *Ticket.Priority.choices),
+        coerce=int,
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["technician"].queryset = technicians_with_load()

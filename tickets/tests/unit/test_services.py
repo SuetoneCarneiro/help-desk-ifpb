@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 
@@ -181,3 +183,142 @@ class CancelTicketTests(TestCase):
         ticket.refresh_from_db()
         self.assertEqual(ticket.status, Status.EM_ANDAMENTO)
         self.assertIsNone(ticket.canceled_at)
+
+
+class AssignTicketTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.ana = criar_usuario("ana")
+        cls.coord = criar_usuario("coord", Role.COORDENADOR)
+        cls.maria = criar_usuario("maria", Role.TECNICO)
+        cls.joao = criar_usuario("joao", Role.TECNICO)
+        cls.local, cls.tipo = criar_local_e_tipo()
+
+    def chamado(self, status=Status.ABERTO, technician=None):
+        return criar_chamado(
+            self.ana, self.local, self.tipo, status, technician or self.joao
+        )
+
+    def dar_carga(self, technician, *statuses):
+        for status in statuses:
+            self.chamado(status, technician)
+
+    def atribuir(self, ticket, user=None, technician=None, priority=None):
+        return services.assign_ticket(
+            user=user or self.coord,
+            ticket=ticket,
+            technician=technician or self.maria,
+            priority=Ticket.Priority.ALTA if priority is None else priority,
+        )
+
+    def assert_inalterado(self, ticket):
+        antes = (ticket.status, ticket.technician_id, ticket.priority)
+        ticket.refresh_from_db()
+        self.assertEqual((ticket.status, ticket.technician_id, ticket.priority), antes)
+        self.assertIsNone(ticket.assigned_at)
+        self.assertIsNone(ticket.due_at)
+
+    def test_atribui_com_tecnico_prioridade_data_e_prazo_pela_prioridade(self):
+        for priority, horas in ((4, 4), (3, 24), (2, 72), (1, 120)):
+            with self.subTest(priority=priority):
+                ticket = self.chamado()
+                self.atribuir(ticket, priority=priority)
+                ticket.refresh_from_db()
+                self.assertEqual(ticket.status, Status.ATRIBUIDO)
+                self.assertEqual(ticket.technician, self.maria)
+                self.assertEqual(ticket.priority, priority)
+                self.assertIsNotNone(ticket.assigned_at)
+                self.assertEqual(
+                    ticket.due_at, ticket.assigned_at + timedelta(hours=horas)
+                )
+
+    def test_recusa_1_tecnico_com_5_ordens_atribuidas_ou_em_andamento(self):
+        self.dar_carga(self.maria, *[Status.ATRIBUIDO] * 3, *[Status.EM_ANDAMENTO] * 2)
+        ticket = self.chamado()
+        with self.assertRaisesMessage(
+            services.TicketRuleError, "maria já tem 5 ordens atribuídas ou em andamento"
+        ):
+            self.atribuir(ticket)
+        self.assert_inalterado(ticket)
+        self.assertEqual(self.maria.assigned_tickets.technician_load().count(), 5)
+
+    def test_tecnico_com_4_ordens_ainda_recebe_a_quinta(self):
+        self.dar_carga(self.maria, *[Status.EM_ANDAMENTO] * 4)
+        ticket = self.chamado()
+        self.atribuir(ticket)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.technician, self.maria)
+        self.assertEqual(self.maria.assigned_tickets.technician_load().count(), 5)
+
+    def test_concluidos_cancelados_e_recusados_nao_contam_na_carga(self):
+        self.dar_carga(self.maria, *[Status.ATRIBUIDO] * 4, *[Status.CONCLUIDO] * 3)
+        for status in (Status.CANCELADO, Status.RECUSADO):
+            t = self.chamado(Status.ATRIBUIDO, self.maria)
+            Ticket.objects.filter(pk=t.pk).update(status=status)
+        ticket = self.chamado()
+        self.atribuir(ticket)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, Status.ATRIBUIDO)
+
+    def test_a_carga_de_outro_tecnico_nao_conta(self):
+        self.dar_carga(self.joao, *[Status.ATRIBUIDO] * 5)
+        ticket = self.chamado()
+        self.atribuir(ticket, technician=self.maria)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.technician, self.maria)
+
+    def test_recusa_chamado_que_nao_esta_aberto(self):
+        for status in Ticket.Status.values:
+            if status == Status.ABERTO:
+                continue
+            with self.subTest(status=status):
+                ticket = self.chamado(status)
+                with self.assertRaisesMessage(
+                    services.TicketRuleError, "Só chamados abertos"
+                ):
+                    self.atribuir(ticket)
+                antes = (ticket.status, ticket.technician_id, ticket.priority)
+                ticket.refresh_from_db()
+                self.assertEqual(
+                    (ticket.status, ticket.technician_id, ticket.priority), antes
+                )
+
+    def test_recusa_quem_nao_e_tecnico_ativo(self):
+        inativo = criar_usuario("inativo", Role.TECNICO)
+        inativo.is_active = False
+        inativo.save()
+        for user in (self.ana, self.coord, inativo):
+            with self.subTest(technician=user.username):
+                ticket = self.chamado()
+                with self.assertRaisesMessage(
+                    services.TicketRuleError, "técnico de TI ativo"
+                ):
+                    self.atribuir(ticket, technician=user)
+                self.assert_inalterado(ticket)
+
+    def test_recusa_prioridade_invalida(self):
+        for priority in (0, 5, "ALTA"):
+            with self.subTest(priority=priority):
+                ticket = self.chamado()
+                with self.assertRaisesMessage(services.TicketRuleError, "prioridade"):
+                    self.atribuir(ticket, priority=priority)
+                self.assert_inalterado(ticket)
+
+    def test_quem_nao_e_coordenador_recebe_acesso_negado_sem_gravar(self):
+        for user in (self.ana, self.maria):
+            with self.subTest(user=user.username):
+                ticket = self.chamado()
+                with self.assertRaises(PermissionDenied):
+                    self.atribuir(ticket, user=user)
+                self.assert_inalterado(ticket)
+
+    def test_instancia_velha_e_reconferida_no_banco(self):
+        """A tela carregou o chamado aberto; o solicitante cancelou antes do envio."""
+        ticket = self.chamado()
+        Ticket.objects.filter(pk=ticket.pk).update(status=Status.CANCELADO)
+        self.assertEqual(ticket.status, Status.ABERTO)  # a instância está velha
+        with self.assertRaises(services.TicketRuleError):
+            self.atribuir(ticket)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, Status.CANCELADO)
+        self.assertIsNone(ticket.technician)

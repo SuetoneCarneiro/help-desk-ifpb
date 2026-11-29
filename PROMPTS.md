@@ -97,3 +97,13 @@ Prompt:
 
 Resultado: aceito com ajustes
  serviço `cancel_ticket` (dono, status aberto/atribuído, motivo obrigatório, releitura com trava), campo `cancellation_reason` e migration `0002`, `Ticket.is_cancellable`, rota POST de cancelamento com modal da PA01 no detalhe, testes, plano em `docs/plano-su06-cancelamento.md`; regra 404/403 registrada no `CLAUDE.md` e na convenção da SU03.
+
+## 2026-11-28 — Suetone — fila, filtros e atribuição de técnicos (SU07)
+
+Ferramenta: Claude Code.
+
+Prompt:
+> Prepare para SU07 - fila de chamados, filtros e atribuição de técnicos [...] Implemente a SU07 com base no plano [...] Todo a task PL12 foi abrangida nessa implementação?
+
+Resultado: aceito como veio
+ serviço `assign_ticket` (coordenador, chamado aberto, técnico ativo, **Recusa 1** com trava no técnico e releitura do chamado, prazo pela prioridade), `Ticket.queue()`, `Ticket.is_assignable` e `MAX_LOAD_PER_TECHNICIAN`, fila do coordenador com filtros por tipo, local e tempo de espera, página de atribuição com a carga de cada técnico, link no menu e no painel, testes e plano em `docs/plano-su07-fila-atribuicao.md`.
