@@ -6,7 +6,12 @@ from django.test import TestCase
 from accounts.models import User
 from tickets import services
 from tickets.models import Ticket
-from tickets.tests.factories import criar_chamado, criar_local_e_tipo, criar_usuario
+from tickets.tests.factories import (
+    RECUSA_1,
+    criar_chamado,
+    criar_local_e_tipo,
+    criar_usuario,
+)
 
 Role = User.Role
 Status = Ticket.Status
@@ -235,12 +240,20 @@ class AssignTicketTests(TestCase):
     def test_recusa_1_tecnico_com_5_ordens_atribuidas_ou_em_andamento(self):
         self.dar_carga(self.maria, *[Status.ATRIBUIDO] * 3, *[Status.EM_ANDAMENTO] * 2)
         ticket = self.chamado()
-        with self.assertRaisesMessage(
-            services.TicketRuleError, "maria já tem 5 ordens atribuídas ou em andamento"
-        ):
+        with self.assertRaises(services.TicketRuleError) as recusa:
             self.atribuir(ticket)
+        self.assertEqual(str(recusa.exception), RECUSA_1.format(nome="maria"))
         self.assert_inalterado(ticket)
         self.assertEqual(self.maria.assigned_tickets.technician_load().count(), 5)
+
+    def test_recusa_1_usa_o_nome_completo_do_tecnico_quando_existe(self):
+        carla = criar_usuario("carla", Role.TECNICO)
+        carla.first_name, carla.last_name = "Carla", "Souza"
+        carla.save()
+        self.dar_carga(carla, *[Status.EM_ANDAMENTO] * 5)
+        with self.assertRaises(services.TicketRuleError) as recusa:
+            self.atribuir(self.chamado(), technician=carla)
+        self.assertEqual(str(recusa.exception), RECUSA_1.format(nome="Carla Souza"))
 
     def test_tecnico_com_4_ordens_ainda_recebe_a_quinta(self):
         self.dar_carga(self.maria, *[Status.EM_ANDAMENTO] * 4)
