@@ -5,6 +5,13 @@ from tickets.models import Category, Location, Ticket
 
 SENHA = "senha-de-teste-123"
 
+# Mensagem da Recusa 1 (US4). O limite fica escrito por extenso: ele vem da
+# história, e não de Ticket.MAX_LOAD_PER_TECHNICIAN.
+RECUSA_1 = (
+    "{nome} já tem 5 ordens atribuídas ou em andamento. "
+    "Escolha outro técnico ou aguarde a conclusão de uma delas."
+)
+
 # Status que exigem técnico e prioridade (CheckConstraint do model).
 EM_ATENDIMENTO = (
     Ticket.Status.ATRIBUIDO,
