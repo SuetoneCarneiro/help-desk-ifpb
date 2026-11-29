@@ -107,3 +107,13 @@ Prompt:
 
 Resultado: aceito como veio
  serviço `assign_ticket` (coordenador, chamado aberto, técnico ativo, **Recusa 1** com trava no técnico e releitura do chamado, prazo pela prioridade), `Ticket.queue()`, `Ticket.is_assignable` e `MAX_LOAD_PER_TECHNICIAN`, fila do coordenador com filtros por tipo, local e tempo de espera, página de atribuição com a carga de cada técnico, link no menu e no painel, testes e plano em `docs/plano-su07-fila-atribuicao.md`.
+
+## 2026-11-28 — Pedro Lucas — estrutura dos testes unitários e de integração (PL11)
+
+Ferramenta: Cursor.
+
+Prompt:
+> [Task] PL11 — Estruturação dos testes unitários e de integração (US1–US10) [...] O que você recomenda implementar primeiro? [Decisão: manter a organização por app e implementar só a matriz US1–US10.]
+
+Resultado: aceito com ajustes — mantive a organização por app em vez da pasta `tests/` única do card e implementei só a matriz; o hook contra testes desabilitados, o teste do banco isolado e a seção de testes no README, também sugeridos, ficaram de fora por decisão minha.
+auditoria da suíte (148 testes, separação `unit/`/`integration/` por app, nenhum teste desabilitado, banco de teste em memória) e `docs/plano-pl11-testes.md` com a correspondência card → arquivos, a matriz US1–US10 (caminho feliz e recusa, por camada) e o checklist dos testes das Recusas 2 e 3.
