@@ -1,0 +1,121 @@
+# PL11 — Estrutura dos testes unitários e de integração (US1–US10)
+
+> Plano gerado com apoio de IA (Cursor) em 28/11/2026, a partir do card PL11 do Trello, da seção 8 da especificação e da suíte existente.
+> Responsável: Pedro Lucas. Situação da suíte nesta data: 148 testes, 100% de cobertura, `--shuffle` passando.
+
+## 1. Decisão: organização por app, não uma pasta `tests/` única
+
+O card sugere uma árvore `tests/unit/` + `tests/integration/` na raiz. O projeto já nasceu com a mesma separação, **dentro de cada app**, e essa convenção está no `CLAUDE.md`:
+
+```
+accounts/tests/
+├── unit/           SimpleTestCase/TestCase: model, função, permissão
+└── integration/    test Client: URL → view → model → banco
+tickets/tests/
+├── factories.py    criação de usuários, locais, tipos e chamados para os testes
+├── unit/
+└── integration/
+```
+
+| Por que manter | |
+| --- | --- |
+| Atende à seção 8 | A especificação aceita "tests/unit/ e tests/integration/, ou nomes de arquivo que deixem claro qual é qual". A separação está visível nas pastas. |
+| Teste perto do código | Cada app é testado junto do que ele contém; o runner do Django descobre `*/tests/` sozinho. |
+| Sem conflito com o trabalho em andamento | Mover 13 arquivos agora quebraria as branches abertas dos colegas e o histórico (`git blame`) dos testes. |
+
+O que o card chama de arquivo vira **o lugar onde aquele tipo de teste mora** (seção 3).
+
+## 2. Exigências e como a suíte cumpre
+
+| Exigência (card PL11 / seção 8) | Como está |
+| --- | --- |
+| Unitários e de integração separados | Pastas `unit/` e `integration/` em `accounts` e `tickets` |
+| Runner padrão do Django, sem pytest | `uv run manage.py test --shuffle`; nenhum import de pytest |
+| `TestCase` / `SimpleTestCase` conforme necessário | `SimpleTestCase` quando não há banco (políticas, prazos, `is_*`, form de cancelamento); `TestCase` quando há (serviços, querysets, constraints, integração) |
+| `APITestCase` | **Não se aplica hoje**: o front-end é em templates Django e não há DRF. Se uma API for criada, as três recusas precisam ser testadas também por ela (seção 8, "pelas duas portas") |
+| Banco isolado | O runner cria um banco de teste próprio (SQLite em memória) e o descarta no fim; nenhum teste lê `db.sqlite3` nem o volume do Docker. Os dados vêm de `tickets/tests/factories.py` e dos `setUp` |
+| Nenhum teste desabilitado | Nenhum `skip`, `skipIf`, `skipUnless` ou `expectedFailure` na suíte |
+| Autorização confere resposta **e** banco | Os testes de 403/404/login conferem o status HTTP e que nada foi gravado (`..._e_nada_e_gravado`, `..._sem_gravar`) |
+
+## 3. Onde fica cada tipo de teste (nomes do card → arquivos)
+
+| Card | Arquivo(s) no projeto | O que testa |
+| --- | --- | --- |
+| `unit/test_models.py` | `accounts/tests/unit/test_models.py`, `tickets/tests/unit/test_models.py` | papéis, `__str__`, padrões, constraints do banco, querysets (`active`, `technician_load`, `overdue`, `queue`), prazos e `is_*` |
+| `unit/test_validations.py` | `tickets/tests/unit/test_forms.py` | campos obrigatórios e valores aceitos dos formulários (abertura, cancelamento, filtros da fila, atribuição) |
+| `unit/test_business_rules.py` | `tickets/tests/unit/test_services.py`, `tickets/tests/unit/test_policies.py`, `accounts/tests/unit/test_permissions.py` | "quando pode" (serviços e recusas) e "quem pode" (matriz papel × operação, `visible_to`, `role_required`) |
+| `integration/test_auth.py` | `accounts/tests/integration/test_auth.py`, `accounts/tests/integration/test_frontend_layout.py` | login, logout, painel por papel, rota restrita (login/403/200) |
+| `integration/test_tickets.py` | `tickets/tests/integration/test_open_ticket.py`, `test_consulta.py`, `test_cancel_ticket.py` | abrir, listar e detalhar, cancelar |
+| `integration/test_assignment.py` | `tickets/tests/integration/test_queue.py`, `test_assign_ticket.py` | fila com filtros e atribuição (Recusa 1) |
+| `integration/test_refusal.py` | **a criar** como `tickets/tests/integration/test_refuse_ticket.py` | recusa de chamado pelo coordenador (US5) |
+| `integration/test_service_orders.py` | **a criar** como `tickets/tests/integration/test_start_ticket.py` e `test_complete_ticket.py` (e a lista do técnico) | ordens do técnico, iniciar (Recusa 2) e concluir (Recusa 3) |
+| `integration/test_reports.py` | **a criar** como `tickets/tests/integration/test_reports.py` | visão geral com atrasados (US6) e produtividade (US7) |
+
+Os nomes dos arquivos novos seguem o padrão já usado (`test_<ação>_ticket.py`).
+
+## 4. Matriz US1–US10
+
+Legenda: ✅ existe · 🟡 parcial (só uma camada) · ❌ falta (a funcionalidade ainda não existe).
+"Caminho feliz" = a ação dá certo; "recusa" = o critério de aceitação que o sistema não pode deixar acontecer.
+
+| História | Unitário | Integração | Caminho feliz | Recusa | Card que implementa |
+| --- | --- | --- | --- | --- | --- |
+| **US1** abrir chamado | ✅ | ✅ | ✅ | ✅ falta local/descrição; 4º ativo | SU04 |
+| **US2** acompanhar os próprios | ✅ | ✅ | ✅ | ✅ chamado alheio = 404 | SU05 |
+| **US3** cancelar | ✅ | ✅ | ✅ | ✅ status não permite; sem motivo | SU06 |
+| **US4** fila e atribuição — **Recusa 1** | ✅ | ✅ | ✅ | ✅ técnico com 5 ordens | SU07 (revisão: PL12) |
+| **US5** recusar chamado | 🟡 política | ❌ | ❌ | ❌ motivo vazio; status não permite | SU08 |
+| **US6** visão geral e atrasados | 🟡 `overdue`/`is_overdue` | 🟡 atraso no detalhe | ❌ | — | SU09 |
+| **US7** produtividade por técnico | 🟡 política | ❌ | ❌ | — | a confirmar no Trello |
+| **US8** ordens do técnico | ❌ | ❌ | ❌ | — | SU11 |
+| **US9** iniciar — **Recusa 2** | 🟡 política | ❌ | ❌ | ❌ ordem de outro técnico | a confirmar no Trello |
+| **US10** concluir — **Recusa 3** | 🟡 política | ❌ | ❌ | ❌ descrição < 20 caracteres | a confirmar no Trello |
+
+### Onde está cada teste que já existe
+
+**US1 — abrir chamado**
+- Unitário: `test_services.OpenTicketTests` — `test_abre_chamado_aberto_do_solicitante_com_data`, `test_recusa_o_quarto_chamado_ativo_sem_gravar`, `test_recusa_sem_local_tipo_ou_descricao_sem_gravar`, `test_chamados_encerrados_nao_contam_no_limite`; `test_forms.TicketOpenFormTests`.
+- Integração: `test_open_ticket` — `test_envio_valido_cria_chamado_e_mostra_o_detalhe_com_confirmacao`, `test_sem_local_ou_descricao_mostra_erro_e_nao_grava`, `test_quarto_chamado_ativo_e_recusado_com_mensagem_e_nao_grava`, `test_coordenador_e_tecnico_recebem_403_e_nada_e_gravado`.
+
+**US2 — acompanhar os próprios chamados**
+- Unitário: `test_policies.VisibleToTests` (cada papel vê exatamente o seu conjunto; lista e detalhe concordam).
+- Integração: `test_consulta` — `test_solicitante_ve_so_os_proprios_do_mais_novo_ao_mais_antigo`, `test_quem_pode_ver_recebe_200_e_os_outros_404`, `test_chamado_inexistente_e_alheio_tem_a_mesma_resposta`.
+
+**US3 — cancelar**
+- Unitário: `test_services.CancelTicketTests` — `test_cancela_aberto_e_atribuido_com_data_e_motivo`, `test_recusa_status_que_nao_permitem_cancelar_sem_gravar`, `test_recusa_sem_motivo_sem_gravar`; `test_models.TicketIsCancellableTests`; `test_forms.TicketCancelFormTests`.
+- Integração: `test_cancel_ticket` — `test_dono_cancela_e_volta_ao_detalhe_com_confirmacao_e_motivo`, `test_status_que_nao_permite_volta_com_erro_e_nao_grava`, `test_chamado_de_outro_solicitante_ou_inexistente_da_404`.
+
+**US4 — fila e atribuição (Recusa 1)**
+- Unitário: `test_services.AssignTicketTests` — `test_atribui_com_tecnico_prioridade_data_e_prazo_pela_prioridade`, **`test_recusa_1_tecnico_com_5_ordens_atribuidas_ou_em_andamento`**, `test_tecnico_com_4_ordens_ainda_recebe_a_quinta`, `test_concluidos_cancelados_e_recusados_nao_contam_na_carga`; `test_models.TicketQueueTests`; `test_forms.TicketQueueFilterFormTests` e `TicketAssignFormTests`.
+- Integração: `test_queue` (filtros, ordem, paginação, 403); `test_assign_ticket` — `test_coordenador_atribui_e_volta_para_a_fila`, **`test_recusa_1_tecnico_com_5_ordens_mostra_a_mensagem_e_nao_grava`**.
+
+**US5, US7, US9, US10 — só a camada de política**
+- `test_policies.PoliticasPorPapelTests`: `can_refuse_ticket`, `can_view_all_tickets` e `can_view_reports` liberam só o coordenador.
+- `test_policies.PoliticasPorChamadoTests`: `can_start_ticket` e `can_complete_ticket` liberam só o técnico designado; `test_chamado_sem_tecnico_nao_pode_ser_iniciado_nem_concluido`.
+
+**US6 — atrasados**
+- Unitário: `test_models.TicketQuerySetTests.test_overdue_traz_so_ordens_em_atendimento_com_prazo_vencido`, `TicketIsOverdueTests`.
+- Integração: `test_consulta.DetalheTests.test_indica_atraso`.
+
+**Transversal — autenticação e papéis**
+- `accounts/tests/unit/test_permissions.py` e `accounts/tests/integration/test_auth.py`.
+
+## 5. Checklist para os testes que faltam
+
+Cada card que implementar uma história ainda aberta entra com os testes no mesmo PR (`CLAUDE.md`). Para as recusas oficiais, o mínimo é:
+
+| Recusa | Unitário (`test_services.py`) | Integração (`test_<ação>_ticket.py`) |
+| --- | --- | --- |
+| **Recusa 2** (US9) | técnico designado inicia; outro técnico recebe `PermissionDenied` e nada é gravado; status que não permite iniciar | técnico designado inicia (redirect + status `EM_ANDAMENTO` no banco); outro técnico recebe **404** (não enxerga a ordem) e o status não muda; solicitante/coordenador recebem 403 |
+| **Recusa 3** (US10) | conclui com 20 caracteres; recusa com 19 e com só espaços, sem gravar | conclusão válida grava `resolution` e `completed_at`; descrição curta volta com a mensagem e o status continua `EM_ANDAMENTO` |
+
+E, para qualquer história:
+
+- [ ] caminho feliz e caminho recusado, nas duas camadas;
+- [ ] teste de autorização confere a resposta **e** o banco;
+- [ ] chamado que o usuário não enxerga → 404; papel que não pode → 403;
+- [ ] dados criados no próprio teste (`factories.py` / `setUp`), nunca do banco de desenvolvimento;
+- [ ] nada de `skip` / `expectedFailure`;
+- [ ] passa com `--shuffle` e mantém a cobertura ≥ 95%.
+
+Os testes da Recusa 2 e da Recusa 3 são revisados pelo Pedro Lucas (mesmo papel do PL12 para a Recusa 1).
