@@ -25,6 +25,7 @@
     <section class="card">
       <h2>Coordenação de TI</h2>
       <p>Seu papel é fazer a triagem dos chamados, definir prioridades e distribuir as ordens entre os técnicos.</p>
+      <a class="button" href="{% url 'tickets:queue' %}">Ver fila de chamados</a>
     </section>
   {% elif user.is_tecnico %}
     <section class="card">

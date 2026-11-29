@@ -14,5 +14,11 @@
         Abrir chamado
       </a>
     {% endif %}
+    {% if user.is_coordenador %}
+      <a href="{% url 'tickets:queue' %}"
+         {% if current == 'tickets:queue' %}aria-current="page"{% endif %}>
+        Fila de chamados
+      </a>
+    {% endif %}
   {% endwith %}
 </nav>

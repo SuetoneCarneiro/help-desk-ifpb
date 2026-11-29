@@ -161,3 +161,29 @@ class TicketIsCancellableTests(SimpleTestCase):
                     Ticket(status=status).is_cancellable,
                     status in (Ticket.Status.ABERTO, Ticket.Status.ATRIBUIDO),
                 )
+
+
+class TicketIsAssignableTests(SimpleTestCase):
+    def test_so_aberto_pode_ser_atribuido(self):
+        for status in Ticket.Status.values:
+            with self.subTest(status=status):
+                self.assertEqual(
+                    Ticket(status=status).is_assignable, status == Ticket.Status.ABERTO
+                )
+
+
+class TicketQueueTests(TicketBase):
+    def test_so_abertos_do_mais_antigo_para_o_mais_novo(self):
+        agora = timezone.now()
+        novo = self.make()
+        antigo = self.make()
+        Ticket.objects.filter(pk=antigo.pk).update(created_at=agora - timedelta(days=2))
+        for status in (
+            S.ATRIBUIDO,
+            S.EM_ANDAMENTO,
+            S.CONCLUIDO,
+            S.CANCELADO,
+            S.RECUSADO,
+        ):
+            self.make(status=status)
+        self.assertEqual(list(Ticket.objects.queue()), [antigo, novo])
