@@ -1,5 +1,14 @@
 {% extends "base.html" %}
 
+{% load static %}
+
+{% block extra_head %}
+  {{ block.super }}
+  {% if user.is_solicitante %}
+    <link rel="stylesheet" href="{% static 'helpdesk/css/requester-dashboard.css' %}">
+  {% endif %}
+{% endblock %}
+
 {% block title %}Painel — Help Desk IFPB{% endblock %}
 
 {% block content %}
@@ -9,18 +18,7 @@
   </header>
 
   {% if user.is_solicitante %}
-    <div class="card-grid">
-      <section class="card">
-        <h2>Abrir chamado</h2>
-        <p>Informe o local, o equipamento e o problema que precisa de atendimento.</p>
-        <a class="button" href="{% url 'tickets:create' %}">Abrir chamado</a>
-      </section>
-      <section class="card">
-        <h2>Meus chamados</h2>
-        <p>Acompanhe a situação de cada solicitação e consulte os detalhes do atendimento.</p>
-        <a class="button button-secondary" href="{% url 'tickets:list' %}">Ver meus chamados</a>
-      </section>
-    </div>
+    {% include "accounts/partials/requester_dashboard.html" %}
   {% elif user.is_coordenador %}
     <section class="card">
       <h2>Coordenação de TI</h2>

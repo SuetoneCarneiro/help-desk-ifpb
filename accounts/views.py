@@ -1,11 +1,25 @@
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q
 from django.shortcuts import render
+
+from tickets.models import Ticket
 
 
 @login_required
 def home(request):
-    """Painel provisório: mostra quem está logado e com qual papel.
+    """Exibe o painel do papel autenticado."""
+    context = {}
 
-    Nos próximos cards, cada papel passa a cair na própria fila de chamados.
-    """
-    return render(request, "accounts/home.html")
+    if request.user.is_solicitante:
+        tickets = Ticket.objects.visible_to(request.user)
+        context["summary"] = tickets.aggregate(
+            total=Count("pk"),
+            opened=Count("pk", filter=Q(status=Ticket.Status.ABERTO)),
+            in_progress=Count("pk", filter=Q(status=Ticket.Status.EM_ANDAMENTO)),
+            completed=Count("pk", filter=Q(status=Ticket.Status.CONCLUIDO)),
+        )
+        context["recent_tickets"] = tickets.select_related(
+            "location", "category"
+        ).order_by("-created_at", "-pk")[:5]
+
+    return render(request, "accounts/home.html", context)
