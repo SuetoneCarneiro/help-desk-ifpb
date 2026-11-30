@@ -151,6 +151,17 @@ Resultado: aceito como veio — as Recusas 2 e 3 têm os dados prontos, mas a de
 comando `seed` (`tickets/seed.py` e `tickets/management/commands/seed.py`), idempotente, com 11 contas (senha `helpdesk123`), 7 locais, 6 tipos e 31 chamados em todos os status; cenários da Recusa 1 (Diego com 5 ordens), da Recusa 2 (ordem da Carla) e da Recusa 3 (ordem em andamento do Bruno); seed rodando na subida do Docker; seção "Dados iniciais de validação" no README com as contas e os roteiros; testes unitários dos dados e de integração dos roteiros pela tela.
 
 ## 2026-11-30 — Pedro Arthur de Holanda Nery — Dashboard do solicitante (PA03)
+## 2026-11-29 — Pedro Lucas — validação da suíte com execução aleatória (PL16)
+
+Ferramenta: Cursor.
+
+Prompt:
+
+> [Task] PL16 — Validação da suíte com execução aleatória (US1–US10) [...] executar a suíte com `--shuffle`, identificar testes dependentes da ordem, corrigir compartilhamento indevido de dados, garantir que cada teste prepare seus próprios dados. Critérios: a suíte passa normalmente, passa com `--shuffle` e nenhum teste depende da execução anterior.
+
+Resultado: aceito como veio — a suíte já era independente da ordem; a entrega é a rodada invertida na CI e a documentação.
+suíte de 171 testes rodada na ordem normal, invertida, com três sementes de `--shuffle` e com cada teste sozinho, sempre passando; revisão do código dos testes sem nenhum compartilhamento indevido de dados, então nada precisou ser corrigido; passo "Testes em ordem invertida" na CI; como reproduzir uma semente no README; auditoria e regras para os testes da US5–US10 em `docs/plano-pl16-execucao-aleatoria.md`.
+## 2026-11-29 — Pedro Arthur de Holanda Nery — Tela de autenticação (PA02)
 
 Ferramenta: ChatGPT.
 
@@ -163,3 +174,13 @@ Resultado: aceito. Validei o funcionamento do painel. Os indicadores e os
 cinco chamados mais recentes usam a consulta visible_to do usuário autenticado.
 Os testes de integração cobrem os totais por status, o isolamento entre
 solicitantes, a ordenação dos recentes, os links e o estado vazio.
+> Desenvolver a tela de login com usuário e senha para solicitantes,
+> coordenadores e técnicos, integrar à autenticação do Django, exibir erros
+> de credenciais e garantir acesso ao painel por papel e encerramento da sessão.
+
+Resultado: aceito e validado no navegador. A tela reutiliza os componentes
+de campo e alerta da PA01. Os três novos testes de integração verificam
+a mensagem de credenciais inválidas, o retorno à página protegida pelo
+campo next e o fluxo de login, painel e logout dos três papéis.
+A suíte passou com 174 testes em ordem embaralhada, cobertura de 100%
+do Python medido e todos os hooks locais aprovados.

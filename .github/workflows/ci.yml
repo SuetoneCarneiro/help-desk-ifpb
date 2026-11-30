@@ -46,6 +46,10 @@ jobs:
       - name: Testes Django com cobertura
         run: uv run coverage run manage.py test --shuffle
 
+      # Junto com a ordem normal, garante que cada par de testes roda nas duas ordens.
+      - name: Testes em ordem invertida
+        run: uv run manage.py test --reverse
+
       - name: Relatório de cobertura (mínimo 95%)
         run: |
           echo "## Cobertura de testes" >> "$GITHUB_STEP_SUMMARY"
