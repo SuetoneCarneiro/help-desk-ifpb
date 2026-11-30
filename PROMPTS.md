@@ -184,3 +184,13 @@ a mensagem de credenciais inválidas, o retorno à página protegida pelo
 campo next e o fluxo de login, painel e logout dos três papéis.
 A suíte passou com 174 testes em ordem embaralhada, cobertura de 100%
 do Python medido e todos os hooks locais aprovados.
+
+## 2026-11-30 — Suetone — recusa de chamados com justificativa (SU08)
+
+Ferramenta: Claude Code.
+
+Prompt:
+> Atualizei o repositório com os novos PRs do time. Verifique e organize o plano para a SU08 (recusa de chamados com justificativa) [...] Tudo certo. Implemente
+
+Resultado: aceito como veio -
+ serviço `refuse_ticket` (coordenador, status aberto/atribuído, motivo obrigatório, releitura com trava), `Ticket.REFUSABLE_STATUSES` e `is_refusable`, rota POST de recusa com modal da PA01 no detalhe, testes unitários e de integração (`test_refuse_ticket.py`), plano em `docs/plano-su08-recusa.md`; constante registrada no `CLAUDE.md` e na modelagem, e linha da US5 atualizada na matriz da PL11.
