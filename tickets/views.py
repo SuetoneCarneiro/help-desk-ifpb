@@ -15,9 +15,10 @@ from .forms import (
     TicketCancelForm,
     TicketOpenForm,
     TicketQueueFilterForm,
+    TicketRefuseForm,
 )
 from .models import Ticket
-from .policies import can_assign_ticket, can_cancel_ticket
+from .policies import can_assign_ticket, can_cancel_ticket, can_refuse_ticket
 
 
 @require_http_methods(["GET", "POST"])
@@ -73,6 +74,11 @@ class TicketDetailView(LoginRequiredMixin, VisibleTicketsMixin, DetailView):
         context["can_assign"] = (
             can_assign_ticket(self.request.user) and ticket.is_assignable
         )
+        context["can_refuse"] = (
+            can_refuse_ticket(self.request.user) and ticket.is_refusable
+        )
+        if context["can_refuse"]:
+            context["refuse_form"] = TicketRefuseForm()
         return context
 
 
@@ -154,3 +160,23 @@ def ticket_assign(request, pk):
     return render(
         request, "tickets/ticket_assign.html", {"ticket": ticket, "form": form}
     )
+
+
+@require_http_methods(["POST"])
+@role_required(User.Role.COORDENADOR)
+def ticket_refuse(request, pk):
+    """US5: recusa o chamado com motivo. Regra em ``services.refuse_ticket``.
+
+    Outro papel → 403 (``role_required``); chamado inexistente → 404; regra
+    recusou (status, motivo vazio) → volta ao detalhe com a mensagem.
+    """
+    ticket = get_object_or_404(Ticket.objects.visible_to(request.user), pk=pk)
+    try:
+        services.refuse_ticket(
+            user=request.user, ticket=ticket, reason=request.POST.get("reason", "")
+        )
+    except services.TicketRuleError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, f"Chamado #{ticket.pk} recusado.")
+    return redirect("tickets:detail", pk=ticket.pk)

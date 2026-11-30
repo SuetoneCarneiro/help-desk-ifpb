@@ -1,0 +1,10 @@
+{% comment %}
+  Corpo do modal de recusa (SU08). O PA10 ajusta textos e visual; o form precisa
+  continuar sendo POST para tickets:refuse, com csrf_token e o campo reason.
+{% endcomment %}
+<p>O chamado sai da fila e o solicitante verá o motivo no detalhe. A recusa não pode ser desfeita.</p>
+<form method="post" action="{% url 'tickets:refuse' ticket.pk %}">
+  {% csrf_token %}
+  {% include "components/field.html" with field=refuse_form.reason only %}
+  <button type="submit">Confirmar recusa</button>
+</form>

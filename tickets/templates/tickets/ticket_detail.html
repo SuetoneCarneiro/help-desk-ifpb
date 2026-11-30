@@ -3,7 +3,8 @@
 {% comment %}
   Versão mínima do back-end (SU05). O PA05 troca HTML e CSS mantendo o contrato:
   ticket, com os campos do model, get_status_display / get_priority_display e
-  is_overdue; can_cancel e cancel_form (SU06); can_assign (SU07). Os outros botões
+  is_overdue; can_cancel e cancel_form (SU06); can_assign (SU07); can_refuse e
+  refuse_form (SU08). Os outros botões
   de ação (iniciar, concluir) entram aqui nos cards deles.
 {% endcomment %}
 
@@ -61,8 +62,22 @@
     {% endif %}
   </dl>
 
-  {% if can_assign %}
-    <p><a class="button" href="{% url 'tickets:assign' ticket.pk %}">Atribuir técnico</a></p>
+  {% if can_assign or can_refuse %}
+    <p>
+      {% if can_assign %}
+        <a class="button" href="{% url 'tickets:assign' ticket.pk %}">Atribuir técnico</a>
+      {% endif %}
+      {% if can_refuse %}
+        <button class="button button-secondary" type="button" data-open-dialog="recusar-chamado">
+          Recusar chamado
+        </button>
+      {% endif %}
+    </p>
+    {% if can_refuse %}
+      {% with numero=ticket.pk|stringformat:"s" %}
+        {% include "components/modal.html" with modal_id="recusar-chamado" title="Recusar chamado #"|add:numero body_template="tickets/partials/refuse_form.html" %}
+      {% endwith %}
+    {% endif %}
   {% endif %}
 
   {% if can_cancel %}

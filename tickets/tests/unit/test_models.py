@@ -187,3 +187,13 @@ class TicketQueueTests(TicketBase):
         ):
             self.make(status=status)
         self.assertEqual(list(Ticket.objects.queue()), [antigo, novo])
+
+
+class TicketIsRefusableTests(SimpleTestCase):
+    def test_so_aberto_e_atribuido_podem_ser_recusados(self):
+        for status in Ticket.Status.values:
+            with self.subTest(status=status):
+                self.assertEqual(
+                    Ticket(status=status).is_refusable,
+                    status in (Ticket.Status.ABERTO, Ticket.Status.ATRIBUIDO),
+                )

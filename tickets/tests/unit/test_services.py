@@ -335,3 +335,93 @@ class AssignTicketTests(TestCase):
         ticket.refresh_from_db()
         self.assertEqual(ticket.status, Status.CANCELADO)
         self.assertIsNone(ticket.technician)
+
+
+class RefuseTicketTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.ana = criar_usuario("ana")
+        cls.coord = criar_usuario("coord", Role.COORDENADOR)
+        cls.tecnico = criar_usuario("tec", Role.TECNICO)
+        cls.local, cls.tipo = criar_local_e_tipo()
+
+    def chamado(self, status=Status.ABERTO):
+        return criar_chamado(self.ana, self.local, self.tipo, status, self.tecnico)
+
+    def recusar(self, ticket, user=None, reason="  Equipamento pessoal.  "):
+        return services.refuse_ticket(
+            user=user or self.coord, ticket=ticket, reason=reason
+        )
+
+    def assert_inalterado(self, ticket):
+        antes = ticket.status
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, antes)
+        self.assertIsNone(ticket.refused_at)
+        self.assertEqual(ticket.refusal_reason, "")
+
+    def test_recusa_aberto_e_atribuido_com_data_e_motivo(self):
+        for status in Ticket.REFUSABLE_STATUSES:
+            with self.subTest(status=status):
+                ticket = self.chamado(status)
+                self.recusar(ticket)
+                ticket.refresh_from_db()
+                self.assertEqual(ticket.status, Status.RECUSADO)
+                self.assertIsNotNone(ticket.refused_at)
+                self.assertEqual(ticket.refusal_reason, "Equipamento pessoal.")
+
+    def test_atribuido_recusado_guarda_o_tecnico_e_sai_da_carga_dele(self):
+        ticket = self.chamado(Status.ATRIBUIDO)
+        self.assertEqual(self.tecnico.assigned_tickets.technician_load().count(), 1)
+        self.recusar(ticket)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.technician, self.tecnico)
+        self.assertEqual(ticket.priority, Ticket.Priority.MEDIA)
+        self.assertEqual(self.tecnico.assigned_tickets.technician_load().count(), 0)
+
+    def test_recusa_sem_motivo_sem_gravar(self):
+        for motivo in ("", "   \n ", None):
+            with self.subTest(motivo=repr(motivo)):
+                ticket = self.chamado()
+                with self.assertRaisesMessage(
+                    services.TicketRuleError, "Informe o motivo da recusa."
+                ):
+                    self.recusar(ticket, reason=motivo)
+                self.assert_inalterado(ticket)
+
+    def test_rejeita_status_que_nao_permitem_recusar_sem_gravar(self):
+        for status in (Status.EM_ANDAMENTO, Status.CONCLUIDO, Status.CANCELADO):
+            with self.subTest(status=status):
+                ticket = self.chamado(status)
+                with self.assertRaisesMessage(
+                    services.TicketRuleError, "abertos ou atribuídos"
+                ):
+                    self.recusar(ticket)
+                self.assert_inalterado(ticket)
+
+    def test_rejeita_recusar_de_novo(self):
+        ticket = self.chamado()
+        self.recusar(ticket)
+        with self.assertRaisesMessage(services.TicketRuleError, "Este está recusado."):
+            self.recusar(ticket, reason="Outro motivo.")
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.refusal_reason, "Equipamento pessoal.")
+
+    def test_quem_nao_e_coordenador_recebe_acesso_negado_sem_gravar(self):
+        for user in (self.ana, self.tecnico):
+            with self.subTest(user=user.username):
+                ticket = self.chamado()
+                with self.assertRaises(PermissionDenied):
+                    self.recusar(ticket, user=user)
+                self.assert_inalterado(ticket)
+
+    def test_instancia_velha_e_reconferida_no_banco(self):
+        """A tela carregou o chamado atribuído; o técnico iniciou antes do envio."""
+        ticket = self.chamado(Status.ATRIBUIDO)
+        Ticket.objects.filter(pk=ticket.pk).update(status=Status.EM_ANDAMENTO)
+        self.assertEqual(ticket.status, Status.ATRIBUIDO)  # a instância está velha
+        with self.assertRaises(services.TicketRuleError):
+            self.recusar(ticket)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, Status.EM_ANDAMENTO)
+        self.assertIsNone(ticket.refused_at)
