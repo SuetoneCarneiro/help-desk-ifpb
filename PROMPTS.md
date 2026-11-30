@@ -20,6 +20,7 @@ Resultado: aceito como veio | aceito com ajustes — <quais> | descartado — <p
 Ferramenta: Claude Code.
 
 Prompt:
+
 > Analise os arquivos [especificação do trabalho e proposta entregue] e faça um plano para desenvolvimento do projeto. Verifique as partes que falam sobre o uso de IA para que possamos organizar isso também. [...] verificar se há alguma task de infraestrutura que precisa ser feita antes de iniciar o backend.
 
 Resultado: <!-- preencher: aceito como veio / aceito com ajustes / descartado --> plano em `docs/plano-desenvolvimento-backend.md`; cards PL04–PL08 movidos para Concluído no Trello.
@@ -29,6 +30,7 @@ Resultado: <!-- preencher: aceito como veio / aceito com ajustes / descartado --
 Ferramenta: Claude Code.
 
 Prompt:
+
 > [Front-end decidido: templates Django.] Modelar o banco conforme o card SU01 do Trello: usuário com papel, chamado/ordem de serviço, categorias, local, status, prioridade, técnico, motivo da recusa, descrição da solução, datas de abertura/atribuição/início/conclusão e prazo.
 
 Resultado: <!-- preencher: aceito como veio / aceito com ajustes / descartado --> apps `accounts` e `tickets`, migrations, admin, testes unitários e `docs/modelagem-banco.md`.
@@ -38,9 +40,10 @@ Resultado: <!-- preencher: aceito como veio / aceito com ajustes / descartado --
 Ferramenta: Claude Code.
 
 Prompt:
+
 > Prepare para a task SU02. É possível fazer ou há algum bloqueio? [...] pode implementar a SU02
 
-Resultado: aceito como veio 
+Resultado: aceito como veio
 plano em `docs/plano-su02-autenticacao.md`; login/logout por sessão, painel por papel, `accounts/permissions.py` (`role_required`, `RoleRequiredMixin`), página 403 e testes unitários e de integração.
 
 ## 2026-11-24 — Suetone — controle de acesso por papel (SU03)
@@ -48,6 +51,7 @@ plano em `docs/plano-su02-autenticacao.md`; login/logout por sessão, painel por
 Ferramenta: Claude Code.
 
 Prompt:
+
 > Preparar para SU03. [...] Qual seriam as vantagens e desvantagens de fazer da maneira que você propôs? [...] pode implementar a SU03. Deixe no plano uma explicação simples para essa decisão
 
 Resultado: aceito com ajustes
@@ -58,10 +62,11 @@ Resultado: aceito com ajustes
 Ferramenta: Claude Code.
 
 Prompt:
-> Prepare para a SU04 [...] revisei. implemente [...] Só me explica resumidamente outra vez essa escola por serviços.py
-Esse arquivo centraliza as permissões("quem pode"), certo?
 
-Resultado: aceito como veio 
+> Prepare para a SU04 [...] revisei. implemente [...] Só me explica resumidamente outra vez essa escola por serviços.py
+> Esse arquivo centraliza as permissões("quem pode"), certo?
+
+Resultado: aceito como veio
 primeiro `tickets/services.py` (`TicketRuleError`, `open_ticket` com o limite de 3 chamados ativos), formulário, view e template de abertura, mensagens no `base.html`, testes unitários e de integração, e plano em `docs/plano-su04-abertura.md`; padrão dos serviços registrado no `CLAUDE.md`.
 
 ## 2026-11-27 — Suetone — consulta e acompanhamento dos próprios chamados (SU05)
@@ -69,14 +74,16 @@ primeiro `tickets/services.py` (`TicketRuleError`, `open_ticket` com o limite de
 Ferramenta: Claude Code.
 
 Prompt:
+
 > prepare para SU05 [...] Sim, implementar
 
 Resultado: aceito como veio
- lista "Meus chamados" (`MyTicketListView`) e detalhe (`TicketDetailView`) a partir do `visible_to`, com 404 para chamado alheio, paginação, `select_related`, templates mínimos, redirecionamento da abertura para o detalhe, testes de integração e plano em `docs/plano-su05-consulta.md`.
+lista "Meus chamados" (`MyTicketListView`) e detalhe (`TicketDetailView`) a partir do `visible_to`, com 404 para chamado alheio, paginação, `select_related`, templates mínimos, redirecionamento da abertura para o detalhe, testes de integração e plano em `docs/plano-su05-consulta.md`.
 
 ## 2026-11-28 — Pedro Arthur de Holanda Nery — Estrutura visual da PA01
 
 Prompt (resumo):
+
 > Criar a base do frontend com templates Django, identidade visual verde,
 > navegação por papel, menu responsivo e componentes reutilizáveis.
 > Fornecer os comandos via cat para aplicar no repositório.
@@ -93,26 +100,29 @@ Python ficou em 100% e a esteira local passou.
 Ferramenta: Claude Code.
 
 Prompt:
+
 > O front foi iniciado. Verifique o estado atual do repositório. Vamos trabalhar no cancelamento de chamados agora (SU06). Sugira o plano [...] 404 para um chamado de outro solicitante, outro técnico ou inexistente e 403 para papel que não permite a ação. O card no trello não pede motivo do cancelamento. Adicione isso
 
 Resultado: aceito com ajustes
- serviço `cancel_ticket` (dono, status aberto/atribuído, motivo obrigatório, releitura com trava), campo `cancellation_reason` e migration `0002`, `Ticket.is_cancellable`, rota POST de cancelamento com modal da PA01 no detalhe, testes, plano em `docs/plano-su06-cancelamento.md`; regra 404/403 registrada no `CLAUDE.md` e na convenção da SU03.
+serviço `cancel_ticket` (dono, status aberto/atribuído, motivo obrigatório, releitura com trava), campo `cancellation_reason` e migration `0002`, `Ticket.is_cancellable`, rota POST de cancelamento com modal da PA01 no detalhe, testes, plano em `docs/plano-su06-cancelamento.md`; regra 404/403 registrada no `CLAUDE.md` e na convenção da SU03.
 
 ## 2026-11-28 — Suetone — fila, filtros e atribuição de técnicos (SU07)
 
 Ferramenta: Claude Code.
 
 Prompt:
+
 > Prepare para SU07 - fila de chamados, filtros e atribuição de técnicos [...] Implemente a SU07 com base no plano [...] Todo a task PL12 foi abrangida nessa implementação?
 
 Resultado: aceito como veio
- serviço `assign_ticket` (coordenador, chamado aberto, técnico ativo, **Recusa 1** com trava no técnico e releitura do chamado, prazo pela prioridade), `Ticket.queue()`, `Ticket.is_assignable` e `MAX_LOAD_PER_TECHNICIAN`, fila do coordenador com filtros por tipo, local e tempo de espera, página de atribuição com a carga de cada técnico, link no menu e no painel, testes e plano em `docs/plano-su07-fila-atribuicao.md`.
+serviço `assign_ticket` (coordenador, chamado aberto, técnico ativo, **Recusa 1** com trava no técnico e releitura do chamado, prazo pela prioridade), `Ticket.queue()`, `Ticket.is_assignable` e `MAX_LOAD_PER_TECHNICIAN`, fila do coordenador com filtros por tipo, local e tempo de espera, página de atribuição com a carga de cada técnico, link no menu e no painel, testes e plano em `docs/plano-su07-fila-atribuicao.md`.
 
 ## 2026-11-28 — Pedro Lucas — estrutura dos testes unitários e de integração (PL11)
 
 Ferramenta: Cursor.
 
 Prompt:
+
 > [Task] PL11 — Estruturação dos testes unitários e de integração (US1–US10) [...] O que você recomenda implementar primeiro? [Decisão: manter a organização por app e implementar só a matriz US1–US10.]
 
 Resultado: aceito com ajustes — mantive a organização por app em vez da pasta `tests/` única do card e implementei só a matriz; o hook contra testes desabilitados, o teste do banco isolado e a seção de testes no README, também sugeridos, ficaram de fora por decisão minha.
@@ -123,6 +133,7 @@ auditoria da suíte (148 testes, separação `unit/`/`integration/` por app, nen
 Ferramenta: Cursor.
 
 Prompt:
+
 > [Task] PL12 — Testes da recusa de limite de ordens por técnico (US4) [...] Suetone deixou umas recomendações [integração no limite com 4 ordens pela tela; conferir `assigned_at` e `due_at` vazios na recusa pela tela; conferir a mensagem completa; concorrência opcional]
 
 Resultado: aceito como veio — cobre os três pontos pedidos pelo Suetone; a concorrência, que ele marcou como opcional, ficou de fora.
@@ -133,7 +144,8 @@ teste de integração do limite exato (4 ordens recebe a 5ª pela tela, a 6ª é
 Ferramenta: Cursor.
 
 Prompt:
+
 > [Task] PL17 — Criação dos dados iniciais de validação (US1–US10) [...] uma conta por papel, chamados em status diferentes, dados para listagens, buscas, filtros e relatórios, cenário das três recusas oficiais, carga automática pelo Compose ou por comando documentado, usuário e senha das contas de teste no README.
 
-Resultado: <preencher: aceito como veio / aceito com ajustes — o quê>
+Resultado: aceito como veio — as Recusas 2 e 3 têm os dados prontos, mas a demonstração pela tela depende da US9 e da US10.
 comando `seed` (`tickets/seed.py` e `tickets/management/commands/seed.py`), idempotente, com 11 contas (senha `helpdesk123`), 7 locais, 6 tipos e 31 chamados em todos os status; cenários da Recusa 1 (Diego com 5 ordens), da Recusa 2 (ordem da Carla) e da Recusa 3 (ordem em andamento do Bruno); seed rodando na subida do Docker; seção "Dados iniciais de validação" no README com as contas e os roteiros; testes unitários dos dados e de integração dos roteiros pela tela.
