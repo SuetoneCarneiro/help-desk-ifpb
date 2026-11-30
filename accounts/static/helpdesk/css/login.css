@@ -1,0 +1,31 @@
+.login-panel {
+  margin-block: clamp(1rem, 7vh, 4.5rem);
+  padding: clamp(1.25rem, 5vw, 2.25rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--brand);
+  border-radius: var(--radius);
+}
+
+.login-heading {
+  margin-bottom: 1.75rem;
+}
+
+.login-heading h1 {
+  font-size: clamp(1.75rem, 4vw, 2.15rem);
+}
+
+.login-heading p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.login-panel .field {
+  margin-bottom: 1.25rem;
+}
+
+.login-submit {
+  width: 100%;
+  min-height: 2.85rem;
+  margin-top: 0.25rem;
+}

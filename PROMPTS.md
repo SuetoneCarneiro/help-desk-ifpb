@@ -160,3 +160,18 @@ Prompt:
 
 Resultado: aceito como veio — a suíte já era independente da ordem; a entrega é a rodada invertida na CI e a documentação.
 suíte de 171 testes rodada na ordem normal, invertida, com três sementes de `--shuffle` e com cada teste sozinho, sempre passando; revisão do código dos testes sem nenhum compartilhamento indevido de dados, então nada precisou ser corrigido; passo "Testes em ordem invertida" na CI; como reproduzir uma semente no README; auditoria e regras para os testes da US5–US10 em `docs/plano-pl16-execucao-aleatoria.md`.
+## 2026-11-29 — Pedro Arthur de Holanda Nery — Tela de autenticação (PA02)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Desenvolver a tela de login com usuário e senha para solicitantes,
+> coordenadores e técnicos, integrar à autenticação do Django, exibir erros
+> de credenciais e garantir acesso ao painel por papel e encerramento da sessão.
+
+Resultado: aceito e validado no navegador. A tela reutiliza os componentes
+de campo e alerta da PA01. Os três novos testes de integração verificam
+a mensagem de credenciais inválidas, o retorno à página protegida pelo
+campo next e o fluxo de login, painel e logout dos três papéis.
+A suíte passou com 174 testes em ordem embaralhada, cobertura de 100%
+do Python medido e todos os hooks locais aprovados.
