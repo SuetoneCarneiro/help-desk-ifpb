@@ -13,9 +13,44 @@ docker compose up --build
 | --- | --- | --- | --- |
 | Django | `helpdesk-ifpb-web` | 8000 | http://localhost:8000 |
 
-- As migrations rodam automaticamente na subida; não há nenhum passo manual.
+- As migrations e os [dados iniciais de validação](#dados-iniciais-de-validação) rodam automaticamente na subida; não há nenhum passo manual.
 - O banco é SQLite, gravado em `/app/data/helpdesk.sqlite3` no volume `helpdesk-ifpb-dados`. Ele sobrevive a `docker compose down`; para começar do zero, use `docker compose down -v`.
 - Nenhuma variável de ambiente é obrigatória: o `docker-compose.yml` tem valores padrão. Para trocar algum, copie `.env.example` para `.env`.
+
+## Dados iniciais de validação
+
+O comando `seed` cria as contas de teste, os locais, os tipos de equipamento e 31 chamados em todos os status (abertos em várias faixas de espera, atribuídos, em andamento, atrasados, concluídos dentro e fora do prazo, cancelados e recusados). O Docker roda o comando sozinho na subida. Fora do Docker:
+
+```bash
+uv run manage.py migrate
+uv run manage.py seed
+```
+
+O comando pode rodar quantas vezes quiser: contas que já existem não têm a senha nem o papel alterados, e os chamados só são criados se as contas de teste ainda não tiverem nenhum. No fim, ele lista o número de cada chamado usado nos roteiros abaixo. Para voltar ao estado inicial, apague o banco (`docker compose down -v` ou o arquivo `db.sqlite3`) e rode de novo.
+
+### Contas de teste
+
+Todas usam a senha **`helpdesk123`**. São contas só para demonstração, criadas no banco local.
+
+| Usuário | Nome | Papel | Situação inicial |
+| --- | --- | --- | --- |
+| `coordenador` | Marta Albuquerque | Coordenador | Fila com 7 chamados abertos |
+| `tecnico` | Bruno Lima | Técnico | 3 ordens (1 atribuída, 2 em andamento, 1 delas atrasada) |
+| `tecnico.carla` | Carla Souza | Técnico | 3 ordens (1 delas atrasada) |
+| `tecnico.diego` | Diego Rocha | Técnico | 5 ordens, **no limite** |
+| `solicitante` | Ana Martins | Solicitante | 3 chamados ativos, **no limite** |
+| `professor` | Helena Costa | Solicitante | 2 chamados ativos |
+| `prof.marcos`, `aluno.rafael`, `aluna.julia`, `aluno.lucas`, `aluna.camila` | — | Solicitante | Dão volume às listas e aos relatórios |
+
+### Roteiros de demonstração
+
+- **Recusa 1 (US4):** entre como `coordenador`, abra na fila o chamado do projetor do Auditório e atribua ao Diego Rocha. A atribuição é recusada porque ele já tem 5 ordens.
+- **Recusa 2 (US9):** entre como `tecnico` (Bruno). A ordem da impressora da coordenação é da Carla: ela não aparece para ele, e tentar iniciá-la é recusado.
+- **Recusa 3 (US10):** entre como `tecnico`, abra a ordem em andamento do computador que reinicia sozinho e tente concluir com uma descrição de menos de 20 caracteres.
+- **Limite do solicitante (US1):** entre como `solicitante` e tente abrir um novo chamado. É recusado porque ela já tem 3 ativos.
+- **Cancelamento (US3):** entre como `professor` e cancele o chamado aberto do computador lento da Sala 12 do Bloco B.
+
+Os dados das Recusas 2 e 3 já estão prontos; a demonstração pela tela depende de as telas de iniciar (US9) e concluir (US10) estarem implementadas.
 
 ## Configuração do ambiente de desenvolvimento
 

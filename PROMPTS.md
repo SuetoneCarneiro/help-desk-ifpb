@@ -127,3 +127,13 @@ Prompt:
 
 Resultado: aceito como veio — cobre os três pontos pedidos pelo Suetone; a concorrência, que ele marcou como opcional, ficou de fora.
 teste de integração do limite exato (4 ordens recebe a 5ª pela tela, a 6ª é recusada); `assert_inalterado` da integração passa a conferir `assigned_at` e `due_at`; mensagem completa da recusa conferida no serviço e na tela (`RECUSA_1` em `tickets/tests/factories.py`) e caso com o nome completo do técnico. Concorrência ficou de fora (no SQLite as escritas já são serializadas). Testes conferidos quebrando a regra de propósito (`>=` → `>` e limite 5 → 6).
+
+## 2026-11-28 — Pedro Lucas — dados iniciais de validação (PL17)
+
+Ferramenta: Cursor.
+
+Prompt:
+> [Task] PL17 — Criação dos dados iniciais de validação (US1–US10) [...] uma conta por papel, chamados em status diferentes, dados para listagens, buscas, filtros e relatórios, cenário das três recusas oficiais, carga automática pelo Compose ou por comando documentado, usuário e senha das contas de teste no README.
+
+Resultado: <preencher: aceito como veio / aceito com ajustes — o quê>
+comando `seed` (`tickets/seed.py` e `tickets/management/commands/seed.py`), idempotente, com 11 contas (senha `helpdesk123`), 7 locais, 6 tipos e 31 chamados em todos os status; cenários da Recusa 1 (Diego com 5 ordens), da Recusa 2 (ordem da Carla) e da Recusa 3 (ordem em andamento do Bruno); seed rodando na subida do Docker; seção "Dados iniciais de validação" no README com as contas e os roteiros; testes unitários dos dados e de integração dos roteiros pela tela.
