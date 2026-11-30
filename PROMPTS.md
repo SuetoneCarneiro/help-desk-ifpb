@@ -150,6 +150,7 @@ Prompt:
 Resultado: aceito como veio — as Recusas 2 e 3 têm os dados prontos, mas a demonstração pela tela depende da US9 e da US10.
 comando `seed` (`tickets/seed.py` e `tickets/management/commands/seed.py`), idempotente, com 11 contas (senha `helpdesk123`), 7 locais, 6 tipos e 31 chamados em todos os status; cenários da Recusa 1 (Diego com 5 ordens), da Recusa 2 (ordem da Carla) e da Recusa 3 (ordem em andamento do Bruno); seed rodando na subida do Docker; seção "Dados iniciais de validação" no README com as contas e os roteiros; testes unitários dos dados e de integração dos roteiros pela tela.
 
+## 2026-11-30 — Pedro Arthur de Holanda Nery — Dashboard do solicitante (PA03)
 ## 2026-11-29 — Pedro Lucas — validação da suíte com execução aleatória (PL16)
 
 Ferramenta: Cursor.
@@ -165,6 +166,14 @@ suíte de 171 testes rodada na ordem normal, invertida, com três sementes de `-
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+> Criar o painel inicial do solicitante com indicadores dos próprios chamados,
+> lista de recentes e atalhos para abertura e acompanhamento, preservando a
+> privacidade entre solicitantes.
+
+Resultado: aceito. Validei o funcionamento do painel. Os indicadores e os
+cinco chamados mais recentes usam a consulta visible_to do usuário autenticado.
+Os testes de integração cobrem os totais por status, o isolamento entre
+solicitantes, a ordenação dos recentes, os links e o estado vazio.
 > Desenvolver a tela de login com usuário e senha para solicitantes,
 > coordenadores e técnicos, integrar à autenticação do Django, exibir erros
 > de credenciais e garantir acesso ao painel por papel e encerramento da sessão.

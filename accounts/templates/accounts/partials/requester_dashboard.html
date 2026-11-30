@@ -1,0 +1,69 @@
+<div class="dashboard-actions">
+  <a class="button" href="{% url 'tickets:create' %}">Abrir chamado</a>
+  <a class="button button-secondary" href="{% url 'tickets:list' %}">Meus chamados</a>
+</div>
+
+<section aria-labelledby="summary-title">
+  <h2 id="summary-title">Resumo dos meus chamados</h2>
+
+  <dl class="dashboard-metrics">
+    <div>
+      <dt>Total de chamados</dt>
+      <dd>{{ summary.total }}</dd>
+    </div>
+    <div>
+      <dt>Abertos</dt>
+      <dd>{{ summary.opened }}</dd>
+    </div>
+    <div>
+      <dt>Em andamento</dt>
+      <dd>{{ summary.in_progress }}</dd>
+    </div>
+    <div>
+      <dt>Concluídos</dt>
+      <dd>{{ summary.completed }}</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="dashboard-recent" aria-labelledby="recent-title">
+  <h2 id="recent-title">Chamados recentes</h2>
+
+  {% if recent_tickets %}
+    <div class="table-scroll" role="region" aria-labelledby="recent-title" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Chamado</th>
+            <th scope="col">Equipamento</th>
+            <th scope="col">Local</th>
+            <th scope="col">Status</th>
+            <th scope="col">Aberto em</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ticket in recent_tickets %}
+            <tr>
+              <th scope="row">
+                <a href="{% url 'tickets:detail' ticket.pk %}">#{{ ticket.pk }}</a>
+              </th>
+              <td>{{ ticket.category }}</td>
+              <td>{{ ticket.location }}</td>
+              <td>{% include "components/status.html" with ticket=ticket only %}</td>
+              <td>
+                <time datetime="{{ ticket.created_at|date:'c' }}">
+                  {{ ticket.created_at|date:"d/m/Y H:i" }}
+                </time>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="dashboard-empty">
+      Você ainda não abriu nenhum chamado.
+      Use o botão “Abrir chamado” para registrar sua primeira solicitação.
+    </p>
+  {% endif %}
+</section>

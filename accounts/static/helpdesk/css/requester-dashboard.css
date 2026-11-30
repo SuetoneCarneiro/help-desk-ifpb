@@ -1,0 +1,55 @@
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.dashboard-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--gap);
+  margin: 1rem 0 2rem;
+}
+
+.dashboard-metrics > div {
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.dashboard-metrics dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.dashboard-metrics dd {
+  margin: 0.35rem 0 0;
+  color: var(--ink);
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.dashboard-recent .table-scroll,
+.dashboard-empty {
+  margin-top: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.dashboard-recent th[scope="row"] {
+  background: var(--surface);
+}
+
+.dashboard-recent time {
+  white-space: nowrap;
+}
+
+.dashboard-empty {
+  padding: 1.25rem;
+  color: var(--muted);
+}
