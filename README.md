@@ -305,10 +305,12 @@ O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda a cada `p
 
 | Job | O que faz |
 | --- | --- |
-| **Esteira, testes e cobertura** | Instala Python e uv, roda `uv sync --locked`, `pre-commit run --all-files`, os testes com `coverage run manage.py test --shuffle` e o `coverage report` (falha abaixo de 95%) |
+| **Esteira, testes e cobertura** | Instala Python e uv, roda `uv sync --locked`, `pre-commit run --all-files`, os testes com `coverage run manage.py test --shuffle`, os testes de novo em ordem invertida (`--reverse`) e o `coverage report` (falha abaixo de 95%) |
 | **Mensagens de commit** | Valida cada mensagem de commit recebida no push ou no PR com o hook `conventional-pre-commit` |
 
 No passo do pre-commit, os hooks `cobertura-testes` e `cobertura-relatorio` são pulados (`SKIP`) porque o passo seguinte roda exatamente os mesmos comandos uma única vez e gera os relatórios publicados.
+
+**Testes em ordem aleatória:** nenhum teste pode depender de outro ter rodado antes (auditoria em [`docs/plano-pl16-execucao-aleatoria.md`](docs/plano-pl16-execucao-aleatoria.md)). O `--shuffle` sorteia uma ordem nova a cada execução, e a rodada com `--reverse` garante que cada par de testes rode nas duas ordens. Se um teste falhar só em alguma ordem, procure no log a linha `Used shuffle seed: <número>` e repita a mesma ordem na sua máquina com `uv run manage.py test --shuffle <número>`.
 
 **Onde ver a cobertura:** na página da execução no GitHub (aba *Actions*), o *Summary* mostra a tabela de cobertura, e o artefato `cobertura` traz o relatório HTML (`htmlcov/`) e o `coverage.xml`.
 
