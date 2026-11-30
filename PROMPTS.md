@@ -149,3 +149,19 @@ Prompt:
 
 Resultado: aceito como veio — as Recusas 2 e 3 têm os dados prontos, mas a demonstração pela tela depende da US9 e da US10.
 comando `seed` (`tickets/seed.py` e `tickets/management/commands/seed.py`), idempotente, com 11 contas (senha `helpdesk123`), 7 locais, 6 tipos e 31 chamados em todos os status; cenários da Recusa 1 (Diego com 5 ordens), da Recusa 2 (ordem da Carla) e da Recusa 3 (ordem em andamento do Bruno); seed rodando na subida do Docker; seção "Dados iniciais de validação" no README com as contas e os roteiros; testes unitários dos dados e de integração dos roteiros pela tela.
+
+## 2026-11-29 — Pedro Arthur de Holanda Nery — Tela de autenticação (PA02)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Desenvolver a tela de login com usuário e senha para solicitantes,
+> coordenadores e técnicos, integrar à autenticação do Django, exibir erros
+> de credenciais e garantir acesso ao painel por papel e encerramento da sessão.
+
+Resultado: aceito e validado no navegador. A tela reutiliza os componentes
+de campo e alerta da PA01. Os três novos testes de integração verificam
+a mensagem de credenciais inválidas, o retorno à página protegida pelo
+campo next e o fluxo de login, painel e logout dos três papéis.
+A suíte passou com 174 testes em ordem embaralhada, cobertura de 100%
+do Python medido e todos os hooks locais aprovados.
