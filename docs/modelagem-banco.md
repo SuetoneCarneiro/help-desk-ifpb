@@ -66,7 +66,8 @@ erDiagram
 | --- | --- | --- |
 | `ACTIVE_STATUSES` | aberto, atribuído, em andamento | US1 — máx. 3 por solicitante |
 | `TECHNICIAN_LOAD_STATUSES` | atribuído, em andamento | US4 — **Recusa 1**, máx. 5 por técnico; US6 atrasados; US8 pendentes |
-| `CANCELLABLE_STATUSES` | aberto, atribuído | US3 cancelar, US5 recusar |
+| `CANCELLABLE_STATUSES` | aberto, atribuído | US3 cancelar |
+| `REFUSABLE_STATUSES` | aberto, atribuído | US5 recusar (acrescentado na SU08: igual ao de cima hoje, mas regra de outra história) |
 
 ## Integridade no banco
 

@@ -17,7 +17,13 @@ from django.utils import timezone
 from accounts.models import User
 
 from .models import Ticket
-from .policies import can_assign_ticket, can_cancel_ticket, can_open_ticket, ensure
+from .policies import (
+    can_assign_ticket,
+    can_cancel_ticket,
+    can_open_ticket,
+    can_refuse_ticket,
+    ensure,
+)
 
 
 class TicketRuleError(Exception):
@@ -137,5 +143,35 @@ def assign_ticket(*, user, ticket: Ticket, technician, priority: int) -> Ticket:
                 "due_at",
                 "updated_at",
             ]
+        )
+    return ticket
+
+
+def refuse_ticket(*, user, ticket: Ticket, reason: str) -> Ticket:
+    """US5: o coordenador recusa um chamado aberto ou atribuído, com motivo.
+
+    O chamado é relido com trava antes de conferir o status: se o técnico iniciou
+    o atendimento depois de a tela carregar, a recusa é rejeitada. Um chamado
+    atribuído mantém técnico e prioridade como histórico e sai da carga do
+    técnico, porque ``RECUSADO`` não está em ``TECHNICIAN_LOAD_STATUSES``.
+    """
+    ensure(can_refuse_ticket(user), "Só o coordenador recusa chamados.")
+
+    reason = (reason or "").strip()
+    if not reason:
+        raise TicketRuleError("Informe o motivo da recusa.")
+
+    with transaction.atomic():
+        ticket = Ticket.objects.select_for_update().get(pk=ticket.pk)
+        if not ticket.is_refusable:
+            raise TicketRuleError(
+                "Só é possível recusar chamados abertos ou atribuídos. "
+                f"Este está {ticket.get_status_display().lower()}."
+            )
+        ticket.status = Ticket.Status.RECUSADO
+        ticket.refused_at = timezone.now()
+        ticket.refusal_reason = reason
+        ticket.save(
+            update_fields=["status", "refused_at", "refusal_reason", "updated_at"]
         )
     return ticket

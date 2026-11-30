@@ -9,6 +9,7 @@ from tickets.forms import (
     TicketCancelForm,
     TicketOpenForm,
     TicketQueueFilterForm,
+    TicketRefuseForm,
 )
 from tickets.models import Category, Location, Ticket
 from tickets.tests.factories import criar_chamado, criar_local_e_tipo, criar_usuario
@@ -54,6 +55,18 @@ class TicketCancelFormTests(SimpleTestCase):
 
     def test_valido_com_motivo(self):
         self.assertTrue(TicketCancelForm({"reason": "Já resolveram."}).is_valid())
+
+
+class TicketRefuseFormTests(SimpleTestCase):
+    def test_motivo_e_obrigatorio(self):
+        for motivo in ("", "   "):
+            with self.subTest(motivo=repr(motivo)):
+                self.assertIn("reason", TicketRefuseForm({"reason": motivo}).errors)
+
+    def test_valido_com_motivo_e_rotulo_da_recusa(self):
+        form = TicketRefuseForm({"reason": "Equipamento pessoal."})
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.fields["reason"].label, "Motivo da recusa")
 
 
 class TicketQueueFilterFormTests(TestCase):

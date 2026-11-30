@@ -31,6 +31,15 @@ class TicketCancelForm(forms.Form):
     )
 
 
+class TicketRefuseForm(forms.Form):
+    """US5: confirmação da recusa, com o motivo que o solicitante vai ler."""
+
+    reason = forms.CharField(
+        label="Motivo da recusa",
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
+
 class TicketQueueFilterForm(forms.Form):
     """US4: filtros da fila do coordenador (enviados por GET).
 

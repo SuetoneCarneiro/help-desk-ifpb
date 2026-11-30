@@ -28,7 +28,7 @@ Help Desk IFPB: chamados de TI de alunos e professores do campus João Pessoa, c
 - **Quem pode** (autorização) fica em `tickets/policies.py` (`can_*`, `ensure`); **quando pode** (regra de negócio) fica em `tickets/services.py`. Listas e detalhes de chamado partem de `Ticket.objects.visible_to(user)`. A matriz de permissões está em `docs/plano-su03-permissoes.md`.
 - Cada serviço segue a ordem: `ensure(can_...)` (recusa → `PermissionDenied`, 403) → regra de negócio (recusa → `services.TicketRuleError`, que a view mostra com `form.add_error(None, ...)` ou `messages`) → grava. Modelo: `open_ticket` (SU04).
 - Respostas de recusa: **404** para chamado que o usuário não enxerga (de outro solicitante, de outro técnico ou inexistente — busca sempre por `visible_to`), **403** para papel que não permite a ação. Nunca 403 para chamado alheio: revelaria que ele existe.
-- Constantes de status para as regras: `Ticket.ACTIVE_STATUSES`, `Ticket.TECHNICIAN_LOAD_STATUSES`, `Ticket.CANCELLABLE_STATUSES`.
+- Constantes de status para as regras: `Ticket.ACTIVE_STATUSES`, `Ticket.TECHNICIAN_LOAD_STATUSES`, `Ticket.CANCELLABLE_STATUSES`, `Ticket.REFUSABLE_STATUSES`.
 
 ## Comandos
 

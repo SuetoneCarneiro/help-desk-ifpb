@@ -96,6 +96,8 @@ class Ticket(models.Model):
     ACTIVE_STATUSES = (Status.ABERTO, Status.ATRIBUIDO, Status.EM_ANDAMENTO)
     TECHNICIAN_LOAD_STATUSES = (Status.ATRIBUIDO, Status.EM_ANDAMENTO)
     CANCELLABLE_STATUSES = (Status.ABERTO, Status.ATRIBUIDO)
+    # US5: hoje igual a CANCELLABLE_STATUSES, mas é regra de outra história.
+    REFUSABLE_STATUSES = (Status.ABERTO, Status.ATRIBUIDO)
     # US1: um solicitante não pode ter mais que isto em ACTIVE_STATUSES.
     MAX_ACTIVE_PER_REQUESTER = 3
     # US4 (Recusa 1): técnico com isto em TECHNICIAN_LOAD_STATUSES não recebe outra.
@@ -209,6 +211,11 @@ class Ticket(models.Model):
     def is_cancellable(self) -> bool:
         """US3: o status ainda permite cancelar (aberto ou atribuído)."""
         return self.status in self.CANCELLABLE_STATUSES
+
+    @property
+    def is_refusable(self) -> bool:
+        """US5: o status ainda permite recusar (aberto ou atribuído)."""
+        return self.status in self.REFUSABLE_STATUSES
 
     @property
     def is_assignable(self) -> bool:
