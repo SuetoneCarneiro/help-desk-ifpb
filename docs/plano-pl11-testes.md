@@ -49,7 +49,7 @@ O que o card chama de arquivo vira **o lugar onde aquele tipo de teste mora** (s
 | `integration/test_assignment.py` | `tickets/tests/integration/test_queue.py`, `test_assign_ticket.py` | fila com filtros e atribuição (Recusa 1) |
 | `integration/test_refusal.py` | `tickets/tests/integration/test_refuse_ticket.py` | recusa de chamado pelo coordenador (US5) |
 | `integration/test_service_orders.py` | **a criar** como `tickets/tests/integration/test_start_ticket.py` e `test_complete_ticket.py` (e a lista do técnico) | ordens do técnico, iniciar (Recusa 2) e concluir (Recusa 3) |
-| `integration/test_reports.py` | **a criar** como `tickets/tests/integration/test_reports.py` | visão geral com atrasados (US6) e produtividade (US7) |
+| `integration/test_reports.py` | `tickets/tests/integration/test_overview.py` e `test_productivity.py` | visão geral com atrasados (US6) e produtividade (US7) |
 
 Os nomes dos arquivos novos seguem o padrão já usado (`test_<ação>_ticket.py`).
 
@@ -65,8 +65,8 @@ Legenda: ✅ existe · 🟡 parcial (só uma camada) · ❌ falta (a funcionalid
 | **US3** cancelar | ✅ | ✅ | ✅ | ✅ status não permite; sem motivo | SU06 |
 | **US4** fila e atribuição — **Recusa 1** | ✅ | ✅ | ✅ | ✅ técnico com 5 ordens | SU07 (revisão: PL12) |
 | **US5** recusar chamado | ✅ | ✅ | ✅ | ✅ motivo vazio; status não permite | SU08 |
-| **US6** visão geral e atrasados | 🟡 `overdue`/`is_overdue` | 🟡 atraso no detalhe | ❌ | — | SU09 |
-| **US7** produtividade por técnico | 🟡 política | ❌ | ❌ | — | a confirmar no Trello |
+| **US6** visão geral e atrasados | ✅ | ✅ | ✅ | ✅ solicitante/técnico = 403; concluído fora do prazo não é atrasado | SU09 |
+| **US7** produtividade por técnico | ✅ | ✅ | ✅ | ✅ solicitante/técnico = 403; datas invertidas | SU10 |
 | **US8** ordens do técnico | ❌ | ❌ | ❌ | — | SU11 |
 | **US9** iniciar — **Recusa 2** | 🟡 política | ❌ | ❌ | ❌ ordem de outro técnico | a confirmar no Trello |
 | **US10** concluir — **Recusa 3** | 🟡 política | ❌ | ❌ | ❌ descrição < 20 caracteres | a confirmar no Trello |
@@ -93,13 +93,17 @@ Legenda: ✅ existe · 🟡 parcial (só uma camada) · ❌ falta (a funcionalid
 - Unitário: `test_services.RefuseTicketTests` — `test_recusa_aberto_e_atribuido_com_data_e_motivo`, `test_recusa_sem_motivo_sem_gravar`, `test_rejeita_status_que_nao_permitem_recusar_sem_gravar`, `test_quem_nao_e_coordenador_recebe_acesso_negado_sem_gravar`, `test_instancia_velha_e_reconferida_no_banco`; `test_models.TicketIsRefusableTests`; `test_forms.TicketRefuseFormTests`.
 - Integração: `test_refuse_ticket` — `test_coordenador_recusa_e_volta_ao_detalhe_com_confirmacao_e_motivo`, `test_sem_motivo_volta_com_erro_e_nao_grava`, `test_status_que_nao_permite_volta_com_erro_e_nao_grava`, `test_solicitante_e_tecnico_recebem_403_sem_gravar`, `test_solicitante_ve_data_e_motivo_no_detalhe_do_proprio_chamado`.
 
-**US7, US9, US10 — só a camada de política**
+**US9, US10 — só a camada de política**
 - `test_policies.PoliticasPorPapelTests`: `can_refuse_ticket`, `can_view_all_tickets` e `can_view_reports` liberam só o coordenador.
 - `test_policies.PoliticasPorChamadoTests`: `can_start_ticket` e `can_complete_ticket` liberam só o técnico designado; `test_chamado_sem_tecnico_nao_pode_ser_iniciado_nem_concluido`.
 
-**US6 — atrasados**
-- Unitário: `test_models.TicketQuerySetTests.test_overdue_traz_so_ordens_em_atendimento_com_prazo_vencido`, `TicketIsOverdueTests`.
-- Integração: `test_consulta.DetalheTests.test_indica_atraso`.
+**US6 — visão geral e atrasados**
+- Unitário: `test_models.TicketQuerySetTests.test_overdue_traz_so_ordens_em_atendimento_com_prazo_vencido`, `TicketIsOverdueTests`; `test_forms.TicketOverviewFilterFormTests`.
+- Integração: `test_consulta.DetalheTests.test_indica_atraso`; `test_overview` — `test_coordenador_ve_todos_os_chamados_do_mais_novo_ao_mais_antigo`, `test_atrasados_sao_so_as_ordens_em_atendimento_com_prazo_vencido`, `test_filtros_combinados`, `test_solicitante_e_tecnico_recebem_403`.
+
+**US7 — produtividade por técnico**
+- Unitário: `test_services.ProductivityReportTests` — `test_indicadores_de_cada_tecnico_conferidos_a_mao`, `test_bordas_do_periodo_inicio_e_fim_inclusive`, `test_usa_o_horario_local_para_o_dia_final`, `test_so_ordens_concluidas_contam`, `test_solicitante_e_tecnico_recebem_acesso_negado`; `test_forms.ProductivityReportFormTests`; `test_templatetags.DurationFilterTests`.
+- Integração: `test_productivity` — `test_sem_datas_mostra_os_ultimos_30_dias`, `test_periodo_escolhido_com_indicadores_formatados`, `test_datas_invertidas_ou_invalidas_mostram_erro_sem_tabela`, `test_solicitante_e_tecnico_recebem_403`.
 
 **Transversal — autenticação e papéis**
 - `accounts/tests/unit/test_permissions.py` e `accounts/tests/integration/test_auth.py`.

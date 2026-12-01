@@ -194,3 +194,13 @@ Prompt:
 
 Resultado: aceito como veio -
  serviço `refuse_ticket` (coordenador, status aberto/atribuído, motivo obrigatório, releitura com trava), `Ticket.REFUSABLE_STATUSES` e `is_refusable`, rota POST de recusa com modal da PA01 no detalhe, testes unitários e de integração (`test_refuse_ticket.py`), plano em `docs/plano-su08-recusa.md`; constante registrada no `CLAUDE.md` e na modelagem, e linha da US5 atualizada na matriz da PL11.
+
+## 2026-12-01 — Suetone — consulta geral com atrasos e produtividade por técnico (SU09 e SU10)
+
+Ferramenta: Claude Code.
+
+Prompt:
+> Queria implementar as tasks SU09 e SU10 no próximo PR. Analise a viabilidade disso [...] Planeje a SU09 e SU10 e me pergunte sobre as decisões que precisam ser tomadas no plano [...] Plano revisado. Implemente
+
+Resultado: aceito como veio -
+ consulta geral do coordenador com atrasos e filtros (status, técnico, só atrasados, local e tipo), relatório de produtividade por técnico (`services.productivity_report`: concluídas no período pela data de conclusão, tempo médio, % no prazo; últimos 30 dias por padrão), filtro de template `duration`, links no menu e no painel do coordenador, testes e plano em `docs/plano-su09-su10-consulta-produtividade.md`; matriz da PL11 atualizada para US6 e US7.
