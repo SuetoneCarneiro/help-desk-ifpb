@@ -25,6 +25,25 @@
       <p>Seu papel é fazer a triagem dos chamados, definir prioridades e distribuir as ordens entre os técnicos.</p>
       <a class="button" href="{% url 'tickets:queue' %}">Ver fila de chamados</a>
     </section>
+    <div class="card-grid">
+      <section class="card">
+        <h2>Todos os chamados</h2>
+        <p>
+          {% if overdue_count %}
+            <a href="{% url 'tickets:overview' %}?overdue=on">{{ overdue_count }} chamado{{ overdue_count|pluralize }} atrasado{{ overdue_count|pluralize }}</a>.
+          {% else %}
+            Nenhum chamado atrasado.
+          {% endif %}
+          Acompanhe status, responsáveis e prazos.
+        </p>
+        <a class="button button-secondary" href="{% url 'tickets:overview' %}">Ver todos os chamados</a>
+      </section>
+      <section class="card">
+        <h2>Produtividade</h2>
+        <p>Ordens concluídas, tempo médio e percentual no prazo por técnico.</p>
+        <a class="button button-secondary" href="{% url 'tickets:productivity' %}">Ver relatório</a>
+      </section>
+    </div>
   {% elif user.is_tecnico %}
     <section class="card">
       <h2>Atendimento técnico</h2>

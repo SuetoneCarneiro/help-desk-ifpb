@@ -5,9 +5,11 @@ from django.utils import timezone
 
 from accounts.models import User
 from tickets.forms import (
+    ProductivityReportForm,
     TicketAssignForm,
     TicketCancelForm,
     TicketOpenForm,
+    TicketOverviewFilterForm,
     TicketQueueFilterForm,
     TicketRefuseForm,
 )
@@ -178,3 +180,64 @@ class TicketAssignFormTests(TestCase):
     def test_os_dois_campos_sao_obrigatorios(self):
         form = TicketAssignForm({})
         self.assertEqual(set(form.errors), {"technician", "priority"})
+
+
+class TicketOverviewFilterFormTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.ana = criar_usuario("ana")
+        cls.maria = criar_usuario("maria", User.Role.TECNICO)
+        cls.maria.first_name = "Maria"
+        cls.maria.save()
+        cls.ex = criar_usuario("ex.tecnico", User.Role.TECNICO)
+        cls.ex.is_active = False
+        cls.ex.save()
+        cls.local, cls.tipo = criar_local_e_tipo()
+        cls.aberto = criar_chamado(cls.ana, cls.local, cls.tipo)
+        cls.da_maria = criar_chamado(
+            cls.ana, cls.local, cls.tipo, Ticket.Status.ATRIBUIDO, cls.maria
+        )
+        cls.do_ex = criar_chamado(
+            cls.ana, cls.local, cls.tipo, Ticket.Status.CONCLUIDO, cls.ex
+        )
+
+    def filtrar(self, **dados):
+        return set(TicketOverviewFilterForm(dados).apply(Ticket.objects.all()))
+
+    def test_tecnicos_incluem_sem_tecnico_e_desativados(self):
+        choices = TicketOverviewFilterForm().fields["technician"].choices
+        self.assertEqual(
+            [label for _, label in choices],
+            ["Todos", "Sem técnico", "ex.tecnico", "Maria"],
+        )
+
+    def test_filtra_por_tecnico_sem_tecnico_e_status(self):
+        self.assertEqual(self.filtrar(technician=self.maria.pk), {self.da_maria})
+        self.assertEqual(self.filtrar(technician="sem"), {self.aberto})
+        self.assertEqual(self.filtrar(status="CONCLUIDO"), {self.do_ex})
+
+    def test_herda_os_filtros_de_tipo_e_local(self):
+        self.assertEqual(len(self.filtrar(location=self.local.pk)), 3)
+
+    def test_valores_invalidos_viram_erro_e_sao_ignorados(self):
+        form = TicketOverviewFilterForm({"technician": self.ana.pk, "status": "X"})
+        self.assertEqual(len(set(form.apply(Ticket.objects.all()))), 3)
+        self.assertEqual(set(form.errors), {"technician", "status"})
+
+
+class ProductivityReportFormTests(SimpleTestCase):
+    def test_as_duas_datas_sao_obrigatorias(self):
+        self.assertEqual(set(ProductivityReportForm({}).errors), {"start", "end"})
+
+    def test_aceita_o_formato_do_campo_de_data_e_o_brasileiro(self):
+        form = ProductivityReportForm({"start": "2026-11-01", "end": "30/11/2026"})
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_mesmo_dia_vale_e_inicio_depois_do_fim_nao(self):
+        self.assertTrue(
+            ProductivityReportForm(
+                {"start": "2026-11-05", "end": "2026-11-05"}
+            ).is_valid()
+        )
+        form = ProductivityReportForm({"start": "2026-11-06", "end": "2026-11-05"})
+        self.assertIn("data inicial", form.non_field_errors()[0])

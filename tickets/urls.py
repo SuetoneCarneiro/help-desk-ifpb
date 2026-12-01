@@ -12,4 +12,10 @@ urlpatterns = [
     path("chamados/<int:pk>/atribuir/", views.ticket_assign, name="assign"),
     path("chamados/<int:pk>/recusar/", views.ticket_refuse, name="refuse"),
     path("fila/", views.TicketQueueView.as_view(), name="queue"),
+    path("chamados/todos/", views.TicketOverviewView.as_view(), name="overview"),
+    path(
+        "relatorios/produtividade/",
+        views.ProductivityReportView.as_view(),
+        name="productivity",
+    ),
 ]

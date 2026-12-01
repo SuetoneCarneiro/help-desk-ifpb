@@ -22,4 +22,9 @@ def home(request):
             "location", "category"
         ).order_by("-created_at", "-pk")[:5]
 
+    if request.user.is_coordenador:
+        context["overdue_count"] = (
+            Ticket.objects.visible_to(request.user).overdue().count()
+        )
+
     return render(request, "accounts/home.html", context)

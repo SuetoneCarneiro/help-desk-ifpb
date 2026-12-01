@@ -1,19 +1,23 @@
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.views.decorators.http import require_http_methods
-from django.views.generic import DetailView, ListView
+from django.views.generic import DetailView, ListView, TemplateView
 
 from accounts.models import User
 from accounts.permissions import RoleRequiredMixin, role_required
 
 from . import services
 from .forms import (
+    ProductivityReportForm,
     TicketAssignForm,
     TicketCancelForm,
     TicketOpenForm,
+    TicketOverviewFilterForm,
     TicketQueueFilterForm,
     TicketRefuseForm,
 )
@@ -180,3 +184,54 @@ def ticket_refuse(request, pk):
     else:
         messages.success(request, f"Chamado #{ticket.pk} recusado.")
     return redirect("tickets:detail", pk=ticket.pk)
+
+
+class TicketOverviewView(RoleRequiredMixin, VisibleTicketsMixin, ListView):
+    """US6: todos os chamados do campus, com atrasos e filtros (só coordenador).
+
+    Atrasado é a regra do model (``TicketQuerySet.overdue``): atribuído ou em
+    andamento com o prazo vencido.
+    """
+
+    allowed_roles = (User.Role.COORDENADOR,)
+    paginate_by = 20
+    template_name = "tickets/ticket_overview.html"
+
+    def get_queryset(self):
+        self.filter_form = TicketOverviewFilterForm(self.request.GET)
+        queryset = super().get_queryset().order_by("-created_at", "-pk")
+        return self.filter_form.apply(queryset)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["filter_form"] = self.filter_form
+        context["overdue_count"] = (
+            Ticket.objects.visible_to(self.request.user).overdue().count()
+        )
+        return context
+
+
+class ProductivityReportView(RoleRequiredMixin, TemplateView):
+    """US7: produtividade por técnico. Cálculo em ``services.productivity_report``.
+
+    Sem datas na URL, mostra os últimos 30 dias.
+    """
+
+    allowed_roles = (User.Role.COORDENADOR,)
+    template_name = "tickets/productivity_report.html"
+    DEFAULT_PERIOD_DAYS = 30
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        data = self.request.GET
+        if not data:
+            today = timezone.localdate()
+            start = today - timedelta(days=self.DEFAULT_PERIOD_DAYS)
+            data = {"start": start.isoformat(), "end": today.isoformat()}
+        form = ProductivityReportForm(data)
+        context["form"] = form
+        if form.is_valid():  # o form já barra data inicial depois da final
+            context["rows"] = services.productivity_report(
+                user=self.request.user, **form.cleaned_data
+            )
+        return context

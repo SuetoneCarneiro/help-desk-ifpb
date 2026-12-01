@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import UTC, date, timedelta
 
 from django.core.exceptions import PermissionDenied
 from django.test import TestCase
@@ -8,9 +8,11 @@ from tickets import services
 from tickets.models import Ticket
 from tickets.tests.factories import (
     RECUSA_1,
+    ajustar_datas,
     criar_chamado,
     criar_local_e_tipo,
     criar_usuario,
+    local,
 )
 
 Role = User.Role
@@ -425,3 +427,121 @@ class RefuseTicketTests(TestCase):
         ticket.refresh_from_db()
         self.assertEqual(ticket.status, Status.EM_ANDAMENTO)
         self.assertIsNone(ticket.refused_at)
+
+
+class ProductivityReportTests(TestCase):
+    """US7: período de 01/11 a 30/11/2026, datas no horário de Brasília."""
+
+    INICIO, FIM = date(2026, 11, 1), date(2026, 11, 30)
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.ana = criar_usuario("ana")
+        cls.coord = criar_usuario("coord", Role.COORDENADOR)
+        cls.maria = criar_usuario("maria", Role.TECNICO)
+        cls.joao = criar_usuario("joao", Role.TECNICO)
+        cls.pedro = criar_usuario("pedro", Role.TECNICO)  # nenhuma ordem
+        cls.local, cls.tipo = criar_local_e_tipo()
+
+        # Maria: 3 no período. 4 h no prazo, 24 h atrasada, 2 h exatamente no prazo.
+        cls.concluida(
+            cls.maria,
+            local(2026, 11, 10, 8),
+            local(2026, 11, 10, 12),
+            local(2026, 11, 10, 13),
+        )
+        cls.concluida(
+            cls.maria,
+            local(2026, 11, 11, 8),
+            local(2026, 11, 12, 8),
+            local(2026, 11, 11, 20),
+        )
+        cls.concluida(
+            cls.maria,
+            local(2026, 11, 20, 8),
+            local(2026, 11, 20, 10),
+            local(2026, 11, 20, 10),
+        )
+
+        # João: as bordas do período. Entram 01/11 00:00 e 30/11 23:59.
+        for fim in (local(2026, 11, 1), local(2026, 11, 30, 23, 59)):
+            cls.concluida(cls.joao, fim - timedelta(hours=1), fim, fim)
+        # Ficam fora 31/10 23:59 e 01/12 00:00.
+        for fim in (local(2026, 10, 31, 23, 59), local(2026, 12, 1)):
+            cls.concluida(cls.joao, fim - timedelta(hours=1), fim, fim)
+
+    @classmethod
+    def concluida(cls, technician, inicio, fim, prazo, status=Status.CONCLUIDO):
+        ticket = criar_chamado(cls.ana, cls.local, cls.tipo, status, technician)
+        return ajustar_datas(ticket, started_at=inicio, completed_at=fim, due_at=prazo)
+
+    def relatorio(self, user=None, start=INICIO, end=FIM):
+        rows = services.productivity_report(
+            user=user or self.coord, start=start, end=end
+        )
+        return {row["technician"].username: row for row in rows}
+
+    def test_indicadores_de_cada_tecnico_conferidos_a_mao(self):
+        maria = self.relatorio()["maria"]
+        self.assertEqual(maria["completed"], 3)
+        self.assertEqual(maria["avg_service_time"], timedelta(hours=10))  # (4+24+2)/3
+        self.assertEqual(maria["on_time_percent"], 67)  # 2 de 3, arredondado
+
+    def test_bordas_do_periodo_inicio_e_fim_inclusive(self):
+        joao = self.relatorio()["joao"]
+        self.assertEqual(joao["completed"], 2)
+        self.assertEqual(joao["on_time_percent"], 100)
+
+    def test_usa_o_horario_local_para_o_dia_final(self):
+        # 01/12 01:30 em UTC é 30/11 22:30 em Brasília: entra no período.
+        utc = local(2026, 11, 30, 22, 30).astimezone(UTC)
+        self.concluida(self.pedro, utc - timedelta(hours=1), utc, utc)
+        self.assertEqual(self.relatorio()["pedro"]["completed"], 1)
+
+    def test_so_ordens_concluidas_contam(self):
+        for status in (Status.EM_ANDAMENTO, Status.CANCELADO, Status.RECUSADO):
+            self.concluida(
+                self.pedro,
+                local(2026, 11, 5, 8),
+                local(2026, 11, 5, 9),
+                local(2026, 11, 6),
+            )
+            Ticket.objects.filter(technician=self.pedro).update(status=status)
+            with self.subTest(status=status):
+                self.assertEqual(self.relatorio()["pedro"]["completed"], 0)
+
+    def test_tecnico_ativo_sem_ordens_aparece_com_zero_e_sem_indicadores(self):
+        pedro = self.relatorio()["pedro"]
+        self.assertEqual(
+            (pedro["completed"], pedro["avg_service_time"], pedro["on_time_percent"]),
+            (0, None, None),
+        )
+
+    def test_tecnico_desativado_so_aparece_se_concluiu_no_periodo(self):
+        User.objects.filter(pk__in=[self.maria.pk, self.pedro.pk]).update(
+            is_active=False
+        )
+        relatorio = self.relatorio()
+        self.assertIn("maria", relatorio)
+        self.assertNotIn("pedro", relatorio)
+
+    def test_quem_concluiu_mais_vem_primeiro_e_so_tecnicos_aparecem(self):
+        rows = services.productivity_report(
+            user=self.coord, start=self.INICIO, end=self.FIM
+        )
+        self.assertEqual(
+            [row["technician"].username for row in rows], ["maria", "joao", "pedro"]
+        )
+
+    def test_periodo_sem_ordens(self):
+        relatorio = self.relatorio(start=date(2025, 1, 1), end=date(2025, 1, 31))
+        self.assertEqual({row["completed"] for row in relatorio.values()}, {0})
+
+    def test_data_inicial_depois_da_final_e_recusada(self):
+        with self.assertRaisesMessage(services.TicketRuleError, "data inicial"):
+            self.relatorio(start=self.FIM, end=self.INICIO)
+
+    def test_solicitante_e_tecnico_recebem_acesso_negado(self):
+        for user in (self.ana, self.maria):
+            with self.subTest(user=user.username), self.assertRaises(PermissionDenied):
+                self.relatorio(user=user)

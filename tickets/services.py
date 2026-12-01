@@ -11,7 +11,11 @@ A view só chama o serviço e traduz a exceção. Assim a regra vale igual para
 qualquer porta de entrada (tela, admin, shell ou API).
 """
 
+import math
+from datetime import date, datetime, time, timedelta
+
 from django.db import transaction
+from django.db.models import Avg, Count, DurationField, ExpressionWrapper, F, Q
 from django.utils import timezone
 
 from accounts.models import User
@@ -22,6 +26,7 @@ from .policies import (
     can_cancel_ticket,
     can_open_ticket,
     can_refuse_ticket,
+    can_view_reports,
     ensure,
 )
 
@@ -175,3 +180,60 @@ def refuse_ticket(*, user, ticket: Ticket, reason: str) -> Ticket:
             update_fields=["status", "refused_at", "refusal_reason", "updated_at"]
         )
     return ticket
+
+
+def productivity_report(*, user, start: date, end: date) -> list[dict]:
+    """US7: produtividade de cada técnico nas ordens concluídas no período.
+
+    Entra a ordem ``CONCLUIDO`` cuja data de conclusão cai entre ``start`` e
+    ``end``, as duas inclusive, no horário local. Para cada técnico:
+
+    - ``completed``: quantas ordens concluiu;
+    - ``avg_service_time``: média de conclusão − início (``None`` sem ordens);
+    - ``on_time_percent``: % concluídas até o prazo, inteiro (``None`` sem ordens).
+
+    Técnicos ativos aparecem mesmo sem ordens; um técnico desativado só aparece
+    se concluiu ordens no período. Quem concluiu mais vem primeiro.
+    """
+    ensure(can_view_reports(user), "Só o coordenador vê o relatório de produtividade.")
+    if start > end:
+        raise TicketRuleError(
+            "A data inicial precisa ser anterior ou igual à data final."
+        )
+
+    begin = timezone.make_aware(datetime.combine(start, time.min))
+    finish = timezone.make_aware(datetime.combine(end + timedelta(days=1), time.min))
+    in_period = Q(
+        assigned_tickets__status=Ticket.Status.CONCLUIDO,
+        assigned_tickets__completed_at__gte=begin,
+        assigned_tickets__completed_at__lt=finish,
+    )
+    on_time = Q(assigned_tickets__completed_at__lte=F("assigned_tickets__due_at"))
+    service_time = ExpressionWrapper(
+        F("assigned_tickets__completed_at") - F("assigned_tickets__started_at"),
+        output_field=DurationField(),
+    )
+    technicians = (
+        User.objects.filter(role=User.Role.TECNICO)
+        .annotate(
+            completed=Count("assigned_tickets", filter=in_period),
+            on_time=Count("assigned_tickets", filter=in_period & on_time),
+            avg_service_time=Avg(service_time, filter=in_period),
+        )
+        .filter(Q(is_active=True) | Q(completed__gt=0))
+        .order_by("-completed", "first_name", "username")
+    )
+    return [
+        {
+            "technician": technician,
+            "completed": technician.completed,
+            "avg_service_time": technician.avg_service_time,
+            "on_time_percent": (
+                # Arredonda meio para cima (66,7 → 67; 12,5 → 13).
+                math.floor(technician.on_time * 100 / technician.completed + 0.5)
+                if technician.completed
+                else None
+            ),
+        }
+        for technician in technicians
+    ]

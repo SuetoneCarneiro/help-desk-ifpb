@@ -40,12 +40,36 @@ class TicketRefuseForm(forms.Form):
     )
 
 
-class TicketQueueFilterForm(forms.Form):
-    """US4: filtros da fila do coordenador (enviados por GET).
+class CategoryLocationFilterForm(forms.Form):
+    """Filtros por tipo de equipamento e local, comuns à fila e à consulta geral.
 
-    Todos são opcionais. Um valor inválido vira erro do form e aquele filtro é
-    ignorado; os outros continuam valendo.
+    Todos os filtros são opcionais e chegam por GET. Um valor inválido vira erro
+    do form e aquele filtro é ignorado; os outros continuam valendo.
     """
+
+    category = forms.ModelChoiceField(
+        Category.objects.all(),
+        label="Tipo de equipamento",
+        required=False,
+        empty_label="Todos",
+    )
+    location = forms.ModelChoiceField(
+        Location.objects.all(), label="Local", required=False, empty_label="Todos"
+    )
+
+    def apply(self, queryset, now: datetime | None = None):
+        """Aplica ao queryset os filtros que passaram na validação."""
+        self.is_valid()
+        data = self.cleaned_data
+        if data.get("category"):
+            queryset = queryset.filter(category=data["category"])
+        if data.get("location"):
+            queryset = queryset.filter(location=data["location"])
+        return queryset
+
+
+class TicketQueueFilterForm(CategoryLocationFilterForm):
+    """US4: filtros da fila do coordenador, mais o tempo de espera."""
 
     WAITING_CHOICES = (
         ("", "Qualquer"),
@@ -61,31 +85,82 @@ class TicketQueueFilterForm(forms.Form):
         }
     )
 
-    category = forms.ModelChoiceField(
-        Category.objects.all(),
-        label="Tipo de equipamento",
-        required=False,
-        empty_label="Todos",
-    )
-    location = forms.ModelChoiceField(
-        Location.objects.all(), label="Local", required=False, empty_label="Todos"
-    )
     waiting = forms.ChoiceField(
         label="Tempo de espera", choices=WAITING_CHOICES, required=False
     )
 
     def apply(self, queryset, now: datetime | None = None):
-        """Aplica ao queryset os filtros que passaram na validação."""
-        self.is_valid()
-        data = self.cleaned_data
-        if data.get("category"):
-            queryset = queryset.filter(category=data["category"])
-        if data.get("location"):
-            queryset = queryset.filter(location=data["location"])
-        if data.get("waiting"):
-            limit = (now or timezone.now()) - self.WAITING_PERIODS[data["waiting"]]
+        queryset = super().apply(queryset, now)
+        if waiting := self.cleaned_data.get("waiting"):
+            limit = (now or timezone.now()) - self.WAITING_PERIODS[waiting]
             queryset = queryset.filter(created_at__lte=limit)
         return queryset
+
+
+class TicketOverviewFilterForm(CategoryLocationFilterForm):
+    """US6: filtros da consulta geral do coordenador.
+
+    Além de tipo e local: status, técnico responsável (com "sem técnico") e
+    só atrasados (a regra de atraso é a do model, ``TicketQuerySet.overdue``).
+    """
+
+    NO_TECHNICIAN = "sem"
+
+    status = forms.ChoiceField(
+        label="Status",
+        choices=(("", "Todos"), *Ticket.Status.choices),
+        required=False,
+    )
+    technician = forms.ChoiceField(label="Técnico responsável", required=False)
+    overdue = forms.BooleanField(label="Só atrasados", required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Todos os técnicos, inclusive desativados: o histórico continua filtrável.
+        technicians = User.objects.filter(role=User.Role.TECNICO).order_by(
+            "first_name", "username"
+        )
+        self.fields["technician"].choices = (
+            ("", "Todos"),
+            (self.NO_TECHNICIAN, "Sem técnico"),
+            *((str(t.pk), t.get_full_name() or t.username) for t in technicians),
+        )
+
+    def apply(self, queryset, now: datetime | None = None):
+        queryset = super().apply(queryset, now)
+        data = self.cleaned_data
+        if data.get("status"):
+            queryset = queryset.filter(status=data["status"])
+        if technician := data.get("technician"):
+            if technician == self.NO_TECHNICIAN:
+                queryset = queryset.filter(technician__isnull=True)
+            else:
+                queryset = queryset.filter(technician_id=int(technician))
+        if data.get("overdue"):
+            queryset = queryset.overdue(now)
+        return queryset
+
+
+class ProductivityReportForm(forms.Form):
+    """US7: período do relatório de produtividade (datas inclusive)."""
+
+    start = forms.DateField(
+        label="Data inicial",
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+    end = forms.DateField(
+        label="Data final",
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        start, end = cleaned.get("start"), cleaned.get("end")
+        if start and end and start > end:
+            raise forms.ValidationError(
+                "A data inicial precisa ser anterior ou igual à data final."
+            )
+        return cleaned
 
 
 def technicians_with_load():
