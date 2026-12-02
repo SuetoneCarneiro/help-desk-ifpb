@@ -312,6 +312,8 @@ No passo do pre-commit, os hooks `cobertura-testes` e `cobertura-relatorio` são
 
 **Testes em ordem aleatória:** nenhum teste pode depender de outro ter rodado antes (auditoria em [`docs/plano-pl16-execucao-aleatoria.md`](docs/plano-pl16-execucao-aleatoria.md)). O `--shuffle` sorteia uma ordem nova a cada execução, e a rodada com `--reverse` garante que cada par de testes rode nas duas ordens. Se um teste falhar só em alguma ordem, procure no log a linha `Used shuffle seed: <número>` e repita a mesma ordem na sua máquina com `uv run manage.py test --shuffle <número>`.
 
+**Senhas nos testes:** a suíte roda com um runner próprio ([`config/test_runner.py`](config/test_runner.py)) que troca o hasher de senha por um rápido (MD5) só durante os testes. Sem ele, cada usuário criado e cada login nos testes custam 1 milhão de iterações do PBKDF2, e a suíte leva minutos em vez de segundos. O sistema, o `seed` e o Docker continuam com o hasher padrão do Django; o teste `accounts/tests/unit/test_password_hasher.py` confere as duas coisas.
+
 **Onde ver a cobertura:** na página da execução no GitHub (aba *Actions*), o *Summary* mostra a tabela de cobertura, e o artefato `cobertura` traz o relatório HTML (`htmlcov/`) e o `coverage.xml`.
 
 ### Como o pipeline valida as mensagens de commit
