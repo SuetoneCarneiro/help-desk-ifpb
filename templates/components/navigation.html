@@ -19,6 +19,14 @@
          {% if current == 'tickets:queue' %}aria-current="page"{% endif %}>
         Fila de chamados
       </a>
+      <a href="{% url 'tickets:overview' %}"
+         {% if current == 'tickets:overview' %}aria-current="page"{% endif %}>
+        Todos os chamados
+      </a>
+      <a href="{% url 'tickets:productivity' %}"
+         {% if current == 'tickets:productivity' %}aria-current="page"{% endif %}>
+        Produtividade
+      </a>
     {% endif %}
   {% endwith %}
 </nav>

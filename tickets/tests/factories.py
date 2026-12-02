@@ -1,5 +1,9 @@
 """Ajudantes para montar dados de teste dos chamados."""
 
+from datetime import datetime
+
+from django.utils import timezone
+
 from accounts.models import User
 from tickets.models import Category, Location, Ticket
 
@@ -45,3 +49,15 @@ def criar_chamado(
         status=status,
         **extra,
     )
+
+
+def local(ano, mes, dia, hora=0, minuto=0):
+    """Data e hora no fuso do sistema (America/Sao_Paulo)."""
+    return timezone.make_aware(datetime(ano, mes, dia, hora, minuto))
+
+
+def ajustar_datas(ticket, **datas):
+    """Grava carimbos de tempo direto no banco (``created_at`` é automático)."""
+    Ticket.objects.filter(pk=ticket.pk).update(**datas)
+    ticket.refresh_from_db()
+    return ticket

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load ticket_extras %}
+
+{% comment %}
+  Versão mínima do back-end (SU10). O PA12 troca HTML e CSS (e acrescenta os
+  gráficos) mantendo o contrato: form (GET com start e end, datas inclusive;
+  sem datas, últimos 30 dias); rows, uma por técnico, com technician, completed,
+  avg_service_time (timedelta ou None; o filtro duration formata) e
+  on_time_percent (inteiro ou None). Sem rows quando o form é inválido.
+{% endcomment %}
+
+{% block title %}Produtividade — Help Desk IFPB{% endblock %}
+
+{% block content %}
+  <h1>Produtividade por técnico</h1>
+  <p>Ordens concluídas no período (pela data de conclusão), tempo médio do início à conclusão e percentual concluído dentro do prazo.</p>
+
+  <form method="get" action="{% url 'tickets:productivity' %}" aria-label="Período do relatório">
+    {{ form.non_field_errors }}
+    {% include "components/field.html" with field=form.start %}
+    {% include "components/field.html" with field=form.end %}
+    <button class="button" type="submit">Gerar relatório</button>
+  </form>
+
+  {% if rows is not None %}
+    {% if rows %}
+      <div class="table-scroll" role="region" aria-label="Produtividade por técnico" tabindex="0">
+      <table>
+        <thead>
+          <tr><th>Técnico</th><th>Ordens concluídas</th><th>Tempo médio de atendimento</th><th>No prazo</th></tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>{{ row.technician.get_full_name|default:row.technician.username }}</td>
+              <td>{{ row.completed }}</td>
+              <td>{{ row.avg_service_time|duration }}</td>
+              <td>{% if row.on_time_percent is None %}—{% else %}{{ row.on_time_percent }}%{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    {% else %}
+      <p>Nenhum técnico cadastrado.</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

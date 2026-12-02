@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% comment %}
+  Versão mínima do back-end (SU09). O PA11 troca HTML e CSS mantendo o contrato:
+  filter_form (GET com status, technician, overdue, category e location);
+  overdue_count (atrasados no sistema todo, sem filtro); ticket_list (a página
+  atual), page_obj e is_paginated; em cada ticket, requester, location, category
+  e technician já carregados, get_status_display / get_priority_display e
+  is_overdue (o components/status.html já mostra "(atrasado)").
+{% endcomment %}
+
+{% block title %}Todos os chamados — Help Desk IFPB{% endblock %}
+
+{% block content %}
+  <h1>Todos os chamados</h1>
+  <p>
+    {% if overdue_count %}
+      <strong>{{ overdue_count }} chamado{{ overdue_count|pluralize }} atrasado{{ overdue_count|pluralize }}</strong>
+      (atribuídos ou em andamento com o prazo vencido) ·
+      <a href="{% url 'tickets:overview' %}?overdue=on">ver só os atrasados</a>
+    {% else %}
+      Nenhum chamado atrasado.
+    {% endif %}
+  </p>
+
+  <form method="get" action="{% url 'tickets:overview' %}" aria-label="Filtros da consulta">
+    {{ filter_form.non_field_errors }}
+    {% include "components/field.html" with field=filter_form.status %}
+    {% include "components/field.html" with field=filter_form.technician %}
+    {% include "components/field.html" with field=filter_form.category %}
+    {% include "components/field.html" with field=filter_form.location %}
+    {% include "components/field.html" with field=filter_form.overdue %}
+    <button class="button" type="submit">Filtrar</button>
+    <a href="{% url 'tickets:overview' %}">Limpar filtros</a>
+  </form>
+
+  {% if ticket_list %}
+    <div class="table-scroll" role="region" aria-label="Todos os chamados" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th>Nº</th><th>Solicitante</th><th>Local</th><th>Tipo de equipamento</th>
+          <th>Status</th><th>Técnico</th><th>Prioridade</th><th>Prazo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ticket in ticket_list %}
+          <tr>
+            <td><a href="{% url 'tickets:detail' ticket.pk %}">#{{ ticket.pk }}</a></td>
+            <td>{{ ticket.requester.get_full_name|default:ticket.requester.username }}</td>
+            <td>{{ ticket.location }}</td>
+            <td>{{ ticket.category }}</td>
+            <td>{% include "components/status.html" with ticket=ticket only %}</td>
+            <td>{% if ticket.technician %}{{ ticket.technician.get_full_name|default:ticket.technician.username }}{% else %}—{% endif %}</td>
+            <td>{{ ticket.get_priority_display|default:"—" }}</td>
+            <td>{{ ticket.due_at|date:"d/m/Y H:i"|default:"—" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+
+    {% if is_paginated %}
+      <nav aria-label="Páginas da consulta">
+        {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">Anterior</a>{% endif %}
+        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">Próxima</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <p>Nenhum chamado{% if request.GET %} com esses filtros{% endif %}.</p>
+  {% endif %}
+{% endblock %}
