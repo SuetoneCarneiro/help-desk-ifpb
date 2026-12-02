@@ -204,3 +204,13 @@ Prompt:
 
 Resultado: aceito como veio -
  consulta geral do coordenador com atrasos e filtros (status, técnico, só atrasados, local e tipo), relatório de produtividade por técnico (`services.productivity_report`: concluídas no período pela data de conclusão, tempo médio, % no prazo; últimos 30 dias por padrão), filtro de template `duration`, links no menu e no painel do coordenador, testes e plano em `docs/plano-su09-su10-consulta-produtividade.md`; matriz da PL11 atualizada para US6 e US7.
+
+## 2026-12-02 — Pedro Lucas — hasher de senha rápido nos testes
+
+Ferramenta: Cursor.
+
+Prompt:
+> Analise o estado atual do projeto e verifique o que é viável implementar agora após o merge que fiz dos meninos na main. [Escolha: suíte mais rápida com hasher de senha rápido só nos testes.]
+
+Resultado: <preencher: aceito como veio / aceito com ajustes — o quê>
+runner `config/test_runner.py` (`TEST_RUNNER` no `settings.py`) que usa o `MD5PasswordHasher` só durante os testes; suíte de 233 testes caiu de 377 s para cerca de 9 s, passando com `--shuffle` e `--reverse` e com 100% de cobertura; teste que confere o hasher rápido na suíte e o PBKDF2 padrão no sistema (conferido removendo o runner de propósito); nota no README.

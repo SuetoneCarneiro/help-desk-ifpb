@@ -111,6 +111,9 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+# Os testes trocam o hasher de senha por um rápido (config/test_runner.py).
+TEST_RUNNER = "config.test_runner.FastPasswordHasherRunner"
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
