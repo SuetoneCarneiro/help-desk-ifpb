@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% comment %}
+  Versão mínima do back-end (SU13). O PA15 troca HTML e CSS mantendo o contrato:
+  POST para tickets:complete com csrf_token e o campo resolution;
+  form.non_field_errors traz a Recusa 3 (menos de 20 caracteres), e o campo
+  volta preenchido com o que foi digitado.
+{% endcomment %}
+
+{% block title %}Concluir ordem #{{ ticket.pk }} — Help Desk IFPB{% endblock %}
+
+{% block content %}
+  <h1>Concluir ordem #{{ ticket.pk }}</h1>
+
+  <dl>
+    <dt>Local</dt>
+    <dd>{{ ticket.location }}</dd>
+    <dt>Equipamento</dt>
+    <dd>{{ ticket.category }}</dd>
+    <dt>Descrição do problema</dt>
+    <dd>{{ ticket.description|linebreaksbr }}</dd>
+    <dt>Atendimento iniciado em</dt>
+    <dd>{{ ticket.started_at|date:"d/m/Y H:i"|default:"—" }}</dd>
+  </dl>
+
+  <form method="post" action="{% url 'tickets:complete' ticket.pk %}">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% include "components/field.html" with field=form.resolution %}
+    <button class="button" type="submit">Concluir atendimento</button>
+  </form>
+
+  <p><a href="{% url 'tickets:detail' ticket.pk %}">Voltar para a ordem</a></p>
+{% endblock %}

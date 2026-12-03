@@ -48,6 +48,12 @@
     <section class="card">
       <h2>Atendimento técnico</h2>
       <p>Seu papel é atender as ordens atribuídas a você e registrar como cada problema foi resolvido.</p>
+      <dl>
+        <dt>Atribuídas</dt><dd>{{ technician_summary.assigned }}</dd>
+        <dt>Em andamento</dt><dd>{{ technician_summary.in_progress }}</dd>
+        <dt>Concluídas</dt><dd>{{ technician_summary.completed }}</dd>
+      </dl>
+      <a class="button" href="{% url 'tickets:orders' %}">Ver minhas ordens</a>
     </section>
   {% endif %}
 {% endblock %}

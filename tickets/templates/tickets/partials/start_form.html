@@ -1,0 +1,10 @@
+{% comment %}
+  Botão de iniciar atendimento (SU12). O PA14 ajusta o visual; o form precisa
+  continuar sendo POST para tickets:start, com csrf_token. O campo next (opcional)
+  faz a tela voltar para a página de onde veio o clique.
+{% endcomment %}
+<form method="post" action="{% url 'tickets:start' ticket.pk %}" class="inline-form">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="button" type="submit">Iniciar atendimento</button>
+</form>

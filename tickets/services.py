@@ -24,8 +24,10 @@ from .models import Ticket
 from .policies import (
     can_assign_ticket,
     can_cancel_ticket,
+    can_complete_ticket,
     can_open_ticket,
     can_refuse_ticket,
+    can_start_ticket,
     can_view_reports,
     ensure,
 )
@@ -237,3 +239,61 @@ def productivity_report(*, user, start: date, end: date) -> list[dict]:
         }
         for technician in technicians
     ]
+
+
+def start_ticket(*, user, ticket: Ticket) -> Ticket:
+    """US9: o técnico designado inicia o atendimento de uma ordem atribuída.
+
+    **Recusa 2**: só o técnico designado inicia (``can_start_ticket``). A ordem é
+    relida com trava: se o coordenador a recusou depois de a tela carregar, o
+    início é recusado.
+    """
+    ensure(
+        can_start_ticket(user, ticket), "Só o técnico designado inicia o atendimento."
+    )
+
+    with transaction.atomic():
+        ticket = Ticket.objects.select_for_update().get(pk=ticket.pk)
+        if not ticket.is_startable:
+            raise TicketRuleError(
+                "Só é possível iniciar ordens atribuídas. "
+                f"Esta está {ticket.get_status_display().lower()}."
+            )
+        ticket.status = Ticket.Status.EM_ANDAMENTO
+        ticket.started_at = timezone.now()
+        ticket.save(update_fields=["status", "started_at", "updated_at"])
+    return ticket
+
+
+def complete_ticket(*, user, ticket: Ticket, resolution: str) -> Ticket:
+    """US10: o técnico designado conclui uma ordem em andamento.
+
+    **Recusa 3**: a descrição do serviço precisa ter pelo menos
+    ``Ticket.MIN_RESOLUTION_LENGTH`` caracteres, contados depois de tirar os
+    espaços das pontas. A ordem sai da carga do técnico e entra no relatório de
+    produtividade (US7).
+    """
+    ensure(can_complete_ticket(user, ticket), "Só o técnico designado conclui a ordem.")
+
+    resolution = (resolution or "").strip()
+    if len(resolution) < Ticket.MIN_RESOLUTION_LENGTH:
+        raise TicketRuleError(
+            "Descreva o serviço realizado com pelo menos "
+            f"{Ticket.MIN_RESOLUTION_LENGTH} caracteres "
+            f"(a descrição tem {len(resolution)})."
+        )
+
+    with transaction.atomic():
+        ticket = Ticket.objects.select_for_update().get(pk=ticket.pk)
+        if not ticket.is_completable:
+            raise TicketRuleError(
+                "Só é possível concluir ordens em andamento. "
+                f"Esta está {ticket.get_status_display().lower()}."
+            )
+        ticket.status = Ticket.Status.CONCLUIDO
+        ticket.completed_at = timezone.now()
+        ticket.resolution = resolution
+        ticket.save(
+            update_fields=["status", "completed_at", "resolution", "updated_at"]
+        )
+    return ticket

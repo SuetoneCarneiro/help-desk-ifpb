@@ -197,3 +197,34 @@ class TicketIsRefusableTests(SimpleTestCase):
                     Ticket(status=status).is_refusable,
                     status in (Ticket.Status.ABERTO, Ticket.Status.ATRIBUIDO),
                 )
+
+
+class TicketIsStartableAndCompletableTests(SimpleTestCase):
+    def test_inicia_so_atribuida_e_conclui_so_em_andamento(self):
+        for status in Ticket.Status.values:
+            with self.subTest(status=status):
+                ticket = Ticket(status=status)
+                self.assertEqual(ticket.is_startable, status == S.ATRIBUIDO)
+                self.assertEqual(ticket.is_completable, status == S.EM_ANDAMENTO)
+
+
+class ForTechnicianQueueTests(TicketBase):
+    def test_so_pendentes_por_prioridade_e_depois_prazo(self):
+        agora = timezone.now()
+        P = Ticket.Priority
+
+        def ordem(status, priority, horas):
+            return self.make(
+                status=status, priority=priority, due_at=agora + timedelta(hours=horas)
+            )
+
+        media_tarde = ordem(S.ATRIBUIDO, P.MEDIA, 50)
+        urgente = ordem(S.EM_ANDAMENTO, P.URGENTE, 3)
+        media_cedo = ordem(S.EM_ANDAMENTO, P.MEDIA, 10)
+        baixa = ordem(S.ATRIBUIDO, P.BAIXA, 1)
+        ordem(S.CONCLUIDO, P.URGENTE, 1)
+        self.make()  # aberto, sem técnico
+        self.assertEqual(
+            list(Ticket.objects.for_technician_queue()),
+            [urgente, media_cedo, media_tarde, baixa],
+        )

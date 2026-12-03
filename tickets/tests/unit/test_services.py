@@ -545,3 +545,165 @@ class ProductivityReportTests(TestCase):
         for user in (self.ana, self.maria):
             with self.subTest(user=user.username), self.assertRaises(PermissionDenied):
                 self.relatorio(user=user)
+
+
+class StartTicketTests(TestCase):
+    """US9 — Recusa 2: só o técnico designado inicia o atendimento."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.ana = criar_usuario("ana")
+        cls.coord = criar_usuario("coord", Role.COORDENADOR)
+        cls.maria = criar_usuario("maria", Role.TECNICO)
+        cls.joao = criar_usuario("joao", Role.TECNICO)
+        cls.local, cls.tipo = criar_local_e_tipo()
+
+    def ordem(self, status=Status.ATRIBUIDO):
+        """Ordem da Maria. Cancelada mantém o técnico, como no fluxo real."""
+        ticket = criar_chamado(
+            self.ana, self.local, self.tipo, Status.ATRIBUIDO, self.maria
+        )
+        return ajustar_datas(ticket, status=status)
+
+    def assert_inalterada(self, ticket):
+        antes = ticket.status
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, antes)
+        self.assertIsNone(ticket.started_at)
+
+    def test_tecnico_designado_inicia_com_data(self):
+        ticket = self.ordem()
+        services.start_ticket(user=self.maria, ticket=ticket)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, Status.EM_ANDAMENTO)
+        self.assertIsNotNone(ticket.started_at)
+
+    def test_recusa_2_outro_tecnico_nao_inicia_e_nada_e_gravado(self):
+        ticket = self.ordem()
+        with self.assertRaisesMessage(PermissionDenied, "técnico designado"):
+            services.start_ticket(user=self.joao, ticket=ticket)
+        self.assert_inalterada(ticket)
+
+    def test_coordenador_e_solicitante_nao_iniciam(self):
+        for user in (self.coord, self.ana):
+            with self.subTest(user=user.username):
+                ticket = self.ordem()
+                with self.assertRaises(PermissionDenied):
+                    services.start_ticket(user=user, ticket=ticket)
+                self.assert_inalterada(ticket)
+
+    def test_so_ordem_atribuida_pode_ser_iniciada(self):
+        for status in (Status.EM_ANDAMENTO, Status.CONCLUIDO, Status.CANCELADO):
+            with self.subTest(status=status):
+                ticket = self.ordem(status)
+                with self.assertRaisesMessage(
+                    services.TicketRuleError, "Só é possível iniciar ordens atribuídas"
+                ):
+                    services.start_ticket(user=self.maria, ticket=ticket)
+                self.assert_inalterada(ticket)
+
+    def test_instancia_velha_e_reconferida_no_banco(self):
+        """A tela carregou a ordem atribuída; o coordenador recusou antes do envio."""
+        ticket = self.ordem()
+        Ticket.objects.filter(pk=ticket.pk).update(status=Status.RECUSADO)
+        with self.assertRaises(services.TicketRuleError):
+            services.start_ticket(user=self.maria, ticket=ticket)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, Status.RECUSADO)
+        self.assertIsNone(ticket.started_at)
+
+
+class CompleteTicketTests(TestCase):
+    """US10 — Recusa 3: descrição do serviço com pelo menos 20 caracteres."""
+
+    VINTE = "Troquei a fonte, ok."  # exatamente 20 caracteres
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.ana = criar_usuario("ana")
+        cls.coord = criar_usuario("coord", Role.COORDENADOR)
+        cls.maria = criar_usuario("maria", Role.TECNICO)
+        cls.joao = criar_usuario("joao", Role.TECNICO)
+        cls.local, cls.tipo = criar_local_e_tipo()
+
+    def ordem(self, status=Status.EM_ANDAMENTO):
+        """Ordem da Maria. Cancelada mantém o técnico, como no fluxo real."""
+        ticket = criar_chamado(
+            self.ana, self.local, self.tipo, Status.EM_ANDAMENTO, self.maria
+        )
+        return ajustar_datas(ticket, status=status)
+
+    def concluir(self, ticket, resolution=None, user=None):
+        return services.complete_ticket(
+            user=user or self.maria,
+            ticket=ticket,
+            resolution=self.VINTE if resolution is None else resolution,
+        )
+
+    def assert_inalterada(self, ticket):
+        antes = ticket.status
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, antes)
+        self.assertIsNone(ticket.completed_at)
+        self.assertEqual(ticket.resolution, "")
+
+    def test_exatamente_20_caracteres_conclui_com_data_e_descricao(self):
+        self.assertEqual(len(self.VINTE), Ticket.MIN_RESOLUTION_LENGTH)
+        ticket = self.ordem()
+        self.concluir(ticket, resolution=f"  {self.VINTE}  ")
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, Status.CONCLUIDO)
+        self.assertIsNotNone(ticket.completed_at)
+        self.assertEqual(ticket.resolution, self.VINTE)
+
+    def test_recusa_3_descricao_curta_nao_conclui_e_nada_e_gravado(self):
+        casos = {
+            "19 caracteres": self.VINTE[:19],
+            "19 com espaços nas pontas": f"   {self.VINTE[:19]}   ",
+            "só espaços": " " * 25,
+            "vazia": "",
+        }
+        for caso, texto in casos.items():
+            with self.subTest(caso=caso):
+                ticket = self.ordem()
+                with self.assertRaisesMessage(
+                    services.TicketRuleError, "pelo menos 20 caracteres"
+                ):
+                    self.concluir(ticket, resolution=texto)
+                self.assert_inalterada(ticket)
+
+    def test_outro_tecnico_coordenador_e_solicitante_nao_concluem(self):
+        for user in (self.joao, self.coord, self.ana):
+            with self.subTest(user=user.username):
+                ticket = self.ordem()
+                with self.assertRaises(PermissionDenied):
+                    self.concluir(ticket, user=user)
+                self.assert_inalterada(ticket)
+
+    def test_so_ordem_em_andamento_pode_ser_concluida(self):
+        for status in (Status.ATRIBUIDO, Status.CONCLUIDO, Status.CANCELADO):
+            with self.subTest(status=status):
+                ticket = self.ordem(status)
+                with self.assertRaisesMessage(
+                    services.TicketRuleError,
+                    "Só é possível concluir ordens em andamento",
+                ):
+                    self.concluir(ticket)
+                ticket.refresh_from_db()
+                self.assertEqual(ticket.status, status)
+                self.assertIsNone(ticket.completed_at)
+
+    def test_concluir_tira_a_ordem_da_carga_do_tecnico(self):
+        ticket = self.ordem()
+        self.assertEqual(self.maria.assigned_tickets.technician_load().count(), 1)
+        self.concluir(ticket)
+        self.assertEqual(self.maria.assigned_tickets.technician_load().count(), 0)
+
+    def test_instancia_velha_e_reconferida_no_banco(self):
+        ticket = self.ordem()
+        Ticket.objects.filter(pk=ticket.pk).update(status=Status.CANCELADO)
+        with self.assertRaises(services.TicketRuleError):
+            self.concluir(ticket)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, Status.CANCELADO)
+        self.assertEqual(ticket.resolution, "")
