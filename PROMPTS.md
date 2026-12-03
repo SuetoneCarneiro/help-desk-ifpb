@@ -214,3 +214,12 @@ Prompt:
 
 Resultado: <preencher: aceito como veio / aceito com ajustes — o quê>
 runner `config/test_runner.py` (`TEST_RUNNER` no `settings.py`) que usa o `MD5PasswordHasher` só durante os testes; suíte de 233 testes caiu de 377 s para cerca de 9 s, passando com `--shuffle` e `--reverse` e com 100% de cobertura; teste que confere o hasher rápido na suíte e o PBKDF2 padrão no sistema (conferido removendo o runner de propósito); nota no README.
+## 2026-12-03 — Suetone — ordens do técnico, início e conclusão do atendimento (SU11, SU12 e SU13)
+
+Ferramenta: Claude Code.
+
+Prompt:
+> Prepare para as últimas tasks: SU11 até SU13 [...] Se deixarmos os testes das recusas para Pedro Lucas implementar, poderemos ter problemas com o requisito de cobertura de testes que temos na pipeline? [...] Implemente com os testes mínimos das recusas. Documente isso no texto do PR e como comentário nos cards da PL13 e PL14. Implemente o plano da SU11 até a SU13
+
+Resultado: aceito como veio - 
+ lista "Minhas ordens" por prioridade e prazo (`for_technician_queue`), serviços `start_ticket` (**Recusa 2**) e `complete_ticket` (**Recusa 3**, 20 caracteres depois do `strip`) com releitura com trava, botão de iniciar e página de conclusão, painel do técnico com os números, testes mínimos das recusas (complemento: PL13 e PL14), teste do fluxo completo e teste com CSRF ligado (bug do `include ... only` achado no navegador), plano em `docs/plano-su11-su13-ordens-tecnico.md`; matriz da PL11 atualizada para US8, US9 e US10.
