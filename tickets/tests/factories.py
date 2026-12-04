@@ -16,6 +16,14 @@ RECUSA_1 = (
     "Escolha outro técnico ou aguarde a conclusão de uma delas."
 )
 
+# Mensagem da Recusa 2 (US9), no serviço. Pela tela, outro técnico recebe 404.
+RECUSA_2 = "Só o técnico designado inicia o atendimento."
+
+# Mensagem da Recusa 3 (US10). O mínimo fica por extenso, como na RECUSA_1.
+RECUSA_3 = (
+    "Descreva o serviço realizado com pelo menos 20 caracteres (a descrição tem {n})."
+)
+
 # Status que exigem técnico e prioridade (CheckConstraint do model).
 EM_ATENDIMENTO = (
     Ticket.Status.ATRIBUIDO,

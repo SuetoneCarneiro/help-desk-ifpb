@@ -1,3 +1,4 @@
+import unicodedata
 from datetime import UTC, date, timedelta
 
 from django.core.exceptions import PermissionDenied
@@ -8,6 +9,8 @@ from tickets import services
 from tickets.models import Ticket
 from tickets.tests.factories import (
     RECUSA_1,
+    RECUSA_2,
+    RECUSA_3,
     ajustar_datas,
     criar_chamado,
     criar_local_e_tipo,
@@ -580,15 +583,23 @@ class StartTicketTests(TestCase):
 
     def test_recusa_2_outro_tecnico_nao_inicia_e_nada_e_gravado(self):
         ticket = self.ordem()
-        with self.assertRaisesMessage(PermissionDenied, "técnico designado"):
+        with self.assertRaisesMessage(PermissionDenied, RECUSA_2):
             services.start_ticket(user=self.joao, ticket=ticket)
         self.assert_inalterada(ticket)
+
+    def test_recusa_2_vem_antes_do_status_e_nao_revela_a_situacao_da_ordem(self):
+        for status in (Status.EM_ANDAMENTO, Status.CONCLUIDO, Status.CANCELADO):
+            with self.subTest(status=status):
+                ticket = self.ordem(status)
+                with self.assertRaisesMessage(PermissionDenied, RECUSA_2):
+                    services.start_ticket(user=self.joao, ticket=ticket)
+                self.assert_inalterada(ticket)
 
     def test_coordenador_e_solicitante_nao_iniciam(self):
         for user in (self.coord, self.ana):
             with self.subTest(user=user.username):
                 ticket = self.ordem()
-                with self.assertRaises(PermissionDenied):
+                with self.assertRaisesMessage(PermissionDenied, RECUSA_2):
                     services.start_ticket(user=user, ticket=ticket)
                 self.assert_inalterada(ticket)
 
@@ -658,19 +669,78 @@ class CompleteTicketTests(TestCase):
 
     def test_recusa_3_descricao_curta_nao_conclui_e_nada_e_gravado(self):
         casos = {
-            "19 caracteres": self.VINTE[:19],
-            "19 com espaços nas pontas": f"   {self.VINTE[:19]}   ",
-            "só espaços": " " * 25,
-            "vazia": "",
+            "19 caracteres": (self.VINTE[:19], 19),
+            "19 com espaços nas pontas": (f"   {self.VINTE[:19]}   ", 19),
+            "só espaços": (" " * 25, 0),
+            "vazia": ("", 0),
+            "nula": (None, 0),
         }
-        for caso, texto in casos.items():
+        for caso, (texto, tamanho) in casos.items():
             with self.subTest(caso=caso):
                 ticket = self.ordem()
                 with self.assertRaisesMessage(
-                    services.TicketRuleError, "pelo menos 20 caracteres"
+                    services.TicketRuleError, RECUSA_3.format(n=tamanho)
                 ):
-                    self.concluir(ticket, resolution=texto)
+                    services.complete_ticket(
+                        user=self.maria, ticket=ticket, resolution=texto
+                    )
                 self.assert_inalterada(ticket)
+
+    def test_acentos_contam_como_caractere_e_nao_como_byte(self):
+        vinte = "Configuração refeita"
+        dezenove = "Configuração feita."
+        self.assertEqual((len(vinte), len(vinte.encode())), (20, 22))
+        self.assertEqual((len(dezenove), len(dezenove.encode())), (19, 21))
+
+        curta = self.ordem()
+        with self.assertRaisesMessage(services.TicketRuleError, RECUSA_3.format(n=19)):
+            self.concluir(curta, resolution=dezenove)
+        self.assert_inalterada(curta)
+
+        ticket = self.ordem()
+        self.concluir(ticket, resolution=vinte)
+        ticket.refresh_from_db()
+        self.assertEqual((ticket.status, ticket.resolution), (Status.CONCLUIDO, vinte))
+
+    def test_quebra_de_linha_conta_um_caractere_e_fica_na_descricao(self):
+        vinte = "Troquei a fonte.\nOk!"
+        curta = self.ordem()
+        with self.assertRaisesMessage(services.TicketRuleError, RECUSA_3.format(n=19)):
+            self.concluir(curta, resolution=vinte[:-1])
+        self.assert_inalterada(curta)
+
+        ticket = self.ordem()
+        self.concluir(ticket, resolution=f"\n{vinte}\n")
+        ticket.refresh_from_db()
+        self.assertEqual((ticket.status, ticket.resolution), (Status.CONCLUIDO, vinte))
+
+    def test_quebra_de_linha_do_navegador_conta_um_caractere(self):
+        """O ``<textarea>`` envia cada quebra como ``\\r\\n``."""
+        curta = self.ordem()
+        with self.assertRaisesMessage(services.TicketRuleError, RECUSA_3.format(n=19)):
+            self.concluir(curta, resolution="Troquei a fonte.\r\nOk")
+        self.assert_inalterada(curta)
+
+        ticket = self.ordem()
+        self.concluir(ticket, resolution="Troquei a fonte.\r\nOk!")
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.resolution, "Troquei a fonte.\nOk!")
+
+    def test_acento_decomposto_conta_um_caractere(self):
+        """Texto colado pode vir com a letra e o acento separados (NFD)."""
+        dezenove = unicodedata.normalize("NFD", "Configuração feita.")
+        self.assertEqual(len(dezenove), 21)
+        curta = self.ordem()
+        with self.assertRaisesMessage(services.TicketRuleError, RECUSA_3.format(n=19)):
+            self.concluir(curta, resolution=dezenove)
+        self.assert_inalterada(curta)
+
+        ticket = self.ordem()
+        self.concluir(
+            ticket, resolution=unicodedata.normalize("NFD", "Configuração refeita")
+        )
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.resolution, "Configuração refeita")
 
     def test_outro_tecnico_coordenador_e_solicitante_nao_concluem(self):
         for user in (self.joao, self.coord, self.ana):
@@ -678,6 +748,15 @@ class CompleteTicketTests(TestCase):
                 ticket = self.ordem()
                 with self.assertRaises(PermissionDenied):
                     self.concluir(ticket, user=user)
+                self.assert_inalterada(ticket)
+
+    def test_permissao_vem_antes_da_descricao(self):
+        """Quem não pode concluir não recebe a dica do tamanho mínimo."""
+        for user in (self.joao, self.coord, self.ana):
+            with self.subTest(user=user.username):
+                ticket = self.ordem()
+                with self.assertRaises(PermissionDenied):
+                    self.concluir(ticket, resolution="curta", user=user)
                 self.assert_inalterada(ticket)
 
     def test_so_ordem_em_andamento_pode_ser_concluida(self):

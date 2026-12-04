@@ -45,12 +45,12 @@ Todas usam a senha **`helpdesk123`**. São contas só para demonstração, criad
 ### Roteiros de demonstração
 
 - **Recusa 1 (US4):** entre como `coordenador`, abra na fila o chamado do projetor do Auditório e atribua ao Diego Rocha. A atribuição é recusada porque ele já tem 5 ordens.
-- **Recusa 2 (US9):** entre como `tecnico` (Bruno). A ordem da impressora da coordenação é da Carla: ela não aparece para ele, e tentar iniciá-la é recusado.
-- **Recusa 3 (US10):** entre como `tecnico`, abra a ordem em andamento do computador que reinicia sozinho e tente concluir com uma descrição de menos de 20 caracteres.
+- **Recusa 2 (US9):** entre como `tecnico` (Bruno). A ordem da impressora da coordenação é da Carla: ela não aparece em "Minhas ordens" dele, e abrir a ordem pelo endereço (`/chamados/<número>/`, com o número que o `seed` mostra) dá "página não encontrada", então não há botão de iniciar para ele. Para comparar, entre como `tecnico.carla` e inicie a mesma ordem, ou, como Bruno, inicie a ordem atribuída do teclado e mouse do Laboratório 1.
+- **Recusa 3 (US10):** entre como `tecnico`, abra em "Minhas ordens" a ordem em andamento do computador que reinicia sozinho e conclua com "Resolvido.". A conclusão é recusada com a mensagem "Descreva o serviço realizado com pelo menos 20 caracteres (a descrição tem 10)." e a ordem continua em andamento. Com uma descrição de 20 caracteres ou mais, a ordem é concluída e sai da carga do Bruno.
 - **Limite do solicitante (US1):** entre como `solicitante` e tente abrir um novo chamado. É recusado porque ela já tem 3 ativos.
 - **Cancelamento (US3):** entre como `professor` e cancele o chamado aberto do computador lento da Sala 12 do Bloco B.
 
-Os dados das Recusas 2 e 3 já estão prontos; a demonstração pela tela depende de as telas de iniciar (US9) e concluir (US10) estarem implementadas.
+Cada roteiro também roda como teste em `tickets/tests/integration/test_seed_demo.py`.
 
 ## Configuração do ambiente de desenvolvimento
 

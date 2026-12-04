@@ -71,6 +71,20 @@ class IniciarAtendimentoTests(TestCase):
         self.assertEqual(response.status_code, 404)
         self.assert_inalterada(ticket)
 
+    def test_recusa_2_outro_tecnico_nao_ve_a_ordem_nem_o_botao_de_iniciar(self):
+        ticket = self.ordem()
+        orders = reverse("tickets:orders")
+        self.client.force_login(self.joao)
+        self.assertEqual(self.client.get(self.detalhe(ticket)).status_code, 404)
+        response = self.client.get(orders)
+        self.assertNotIn(ticket, response.context["order_list"])
+        self.assertNotContains(response, self.url(ticket))
+
+        self.client.force_login(self.maria)
+        response = self.client.get(orders)
+        self.assertIn(ticket, response.context["order_list"])
+        self.assertContains(response, self.url(ticket))
+
     def test_coordenador_e_solicitante_recebem_403_sem_gravar(self):
         ticket = self.ordem()
         for user in (self.coord, self.ana):

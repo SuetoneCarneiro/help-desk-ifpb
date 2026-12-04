@@ -6,7 +6,7 @@ from django.urls import reverse
 from accounts.models import User
 from tickets import seed
 from tickets.models import Ticket
-from tickets.tests.factories import RECUSA_1
+from tickets.tests.factories import RECUSA_1, RECUSA_3
 
 Status = Ticket.Status
 
@@ -42,17 +42,52 @@ class DemonstracaoComSeedTests(TestCase):
         ticket.refresh_from_db()
         self.assertEqual((ticket.status, ticket.technician), (Status.ABERTO, None))
 
-    def test_recusa_2_tecnico_nao_enxerga_a_ordem_de_outro_tecnico(self):
+    def test_recusa_2_bruno_tenta_iniciar_a_ordem_da_carla(self):
+        ordem = self.cenarios["recusa_2"]
+        iniciar = reverse("tickets:start", args=[ordem.pk])
         self.entrar("tecnico")
-        alheia = self.cenarios["recusa_2"]
-        propria = self.cenarios["iniciar"]
-        detalhe = "tickets:detail"
-        self.assertEqual(
-            self.client.get(reverse(detalhe, args=[alheia.pk])).status_code, 404
+        detalhe = self.client.get(reverse("tickets:detail", args=[ordem.pk]))
+        self.assertEqual(detalhe.status_code, 404)
+        self.assertNotIn(
+            ordem, self.client.get(reverse("tickets:orders")).context["order_list"]
         )
+        self.assertEqual(self.client.post(iniciar).status_code, 404)
+        ordem.refresh_from_db()
+        self.assertEqual((ordem.status, ordem.started_at), (Status.ATRIBUIDO, None))
+
+        self.client.logout()
+        self.entrar("tecnico.carla")
+        self.client.post(iniciar)
+        ordem.refresh_from_db()
+        self.assertEqual(ordem.status, Status.EM_ANDAMENTO)
+
+    def test_bruno_inicia_a_propria_ordem_do_roteiro(self):
+        ordem = self.cenarios["iniciar"]
+        self.entrar("tecnico")
+        self.client.post(reverse("tickets:start", args=[ordem.pk]))
+        ordem.refresh_from_db()
+        self.assertEqual(ordem.status, Status.EM_ANDAMENTO)
+        self.assertIsNotNone(ordem.started_at)
+
+    def test_recusa_3_bruno_conclui_com_descricao_curta_e_depois_completa(self):
+        ordem = self.cenarios["recusa_3"]
+        bruno = User.objects.get(username="tecnico")
+        carga = bruno.assigned_tickets.technician_load().count()
+        concluir = reverse("tickets:complete", args=[ordem.pk])
+        self.entrar("tecnico")
+
+        response = self.client.post(concluir, {"resolution": "Resolvido."})
+        self.assertContains(response, RECUSA_3.format(n=10))
+        ordem.refresh_from_db()
+        self.assertEqual((ordem.status, ordem.resolution), (Status.EM_ANDAMENTO, ""))
+
+        descricao = "Troquei a fonte do computador e testei."
+        self.client.post(concluir, {"resolution": descricao})
+        ordem.refresh_from_db()
         self.assertEqual(
-            self.client.get(reverse(detalhe, args=[propria.pk])).status_code, 200
+            (ordem.status, ordem.resolution), (Status.CONCLUIDO, descricao)
         )
+        self.assertEqual(bruno.assigned_tickets.technician_load().count(), carga - 1)
 
     def test_solicitante_no_limite_nao_abre_o_quarto_chamado(self):
         ticket = self.cenarios["recusa_1"]

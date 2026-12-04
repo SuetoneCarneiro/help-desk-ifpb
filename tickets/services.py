@@ -12,6 +12,7 @@ qualquer porta de entrada (tela, admin, shell ou API).
 """
 
 import math
+import unicodedata
 from datetime import date, datetime, time, timedelta
 
 from django.db import transaction
@@ -270,12 +271,14 @@ def complete_ticket(*, user, ticket: Ticket, resolution: str) -> Ticket:
 
     **Recusa 3**: a descrição do serviço precisa ter pelo menos
     ``Ticket.MIN_RESOLUTION_LENGTH`` caracteres, contados depois de tirar os
-    espaços das pontas. A ordem sai da carga do técnico e entra no relatório de
-    produtividade (US7).
+    espaços das pontas. A quebra de linha (``\\r\\n`` no envio do navegador) e a
+    letra acentuada (mesmo decomposta, NFD) contam um caractere cada. A ordem sai
+    da carga do técnico e entra no relatório de produtividade (US7).
     """
     ensure(can_complete_ticket(user, ticket), "Só o técnico designado conclui a ordem.")
 
-    resolution = (resolution or "").strip()
+    resolution = unicodedata.normalize("NFC", resolution or "")
+    resolution = resolution.replace("\r\n", "\n").strip()
     if len(resolution) < Ticket.MIN_RESOLUTION_LENGTH:
         raise TicketRuleError(
             "Descreva o serviço realizado com pelo menos "

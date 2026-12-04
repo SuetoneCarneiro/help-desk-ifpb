@@ -4,6 +4,7 @@ from django.urls import reverse
 from accounts.models import User
 from tickets.models import Ticket
 from tickets.tests.factories import (
+    RECUSA_3,
     ajustar_datas,
     criar_chamado,
     criar_local_e_tipo,
@@ -68,17 +69,32 @@ class ConcluirAtendimentoTests(TestCase):
         ticket = self.ordem()
         response = self.concluir(ticket, DEZENOVE)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(
-            response, "Descreva o serviço realizado com pelo menos 20 caracteres"
-        )
+        self.assertContains(response, RECUSA_3.format(n=19))
         self.assertContains(response, DEZENOVE)  # o texto digitado volta no campo
         self.assert_inalterada(ticket)
+
+    def test_recusa_3_quebra_de_linha_enviada_pelo_navegador_conta_uma_vez(self):
+        ticket = self.ordem()
+        response = self.concluir(ticket, "Fonte trocada.\r\nTudo")
+        self.assertContains(response, RECUSA_3.format(n=19))
+        self.assert_inalterada(ticket)
+
+    def test_descricao_em_mais_de_uma_linha_conclui_e_guarda_as_quebras(self):
+        ticket = self.ordem()
+        texto = "Fonte trocada.\nCabo de rede refeito."
+        self.concluir(ticket, texto)
+        ticket.refresh_from_db()
+        self.assertEqual((ticket.status, ticket.resolution), (Status.CONCLUIDO, texto))
 
     def test_outro_tecnico_recebe_404_sem_gravar(self):
         ticket = self.ordem()
         self.client.force_login(self.joao)
         self.assertEqual(self.client.get(self.url(ticket)).status_code, 404)
         self.assertEqual(self.concluir(ticket, VINTE).status_code, 404)
+        self.assertEqual(self.concluir(ticket, DEZENOVE).status_code, 404)
+        self.assertNotContains(
+            self.client.get(reverse("tickets:orders")), self.url(ticket)
+        )
         self.assert_inalterada(ticket)
 
     def test_coordenador_e_solicitante_recebem_403_sem_gravar(self):
