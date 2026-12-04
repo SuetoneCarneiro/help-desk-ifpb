@@ -1,3 +1,4 @@
+import unicodedata
 from datetime import UTC, date, timedelta
 
 from django.core.exceptions import PermissionDenied
@@ -712,6 +713,34 @@ class CompleteTicketTests(TestCase):
         self.concluir(ticket, resolution=f"\n{vinte}\n")
         ticket.refresh_from_db()
         self.assertEqual((ticket.status, ticket.resolution), (Status.CONCLUIDO, vinte))
+
+    def test_quebra_de_linha_do_navegador_conta_um_caractere(self):
+        """O ``<textarea>`` envia cada quebra como ``\\r\\n``."""
+        curta = self.ordem()
+        with self.assertRaisesMessage(services.TicketRuleError, RECUSA_3.format(n=19)):
+            self.concluir(curta, resolution="Troquei a fonte.\r\nOk")
+        self.assert_inalterada(curta)
+
+        ticket = self.ordem()
+        self.concluir(ticket, resolution="Troquei a fonte.\r\nOk!")
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.resolution, "Troquei a fonte.\nOk!")
+
+    def test_acento_decomposto_conta_um_caractere(self):
+        """Texto colado pode vir com a letra e o acento separados (NFD)."""
+        dezenove = unicodedata.normalize("NFD", "Configuração feita.")
+        self.assertEqual(len(dezenove), 21)
+        curta = self.ordem()
+        with self.assertRaisesMessage(services.TicketRuleError, RECUSA_3.format(n=19)):
+            self.concluir(curta, resolution=dezenove)
+        self.assert_inalterada(curta)
+
+        ticket = self.ordem()
+        self.concluir(
+            ticket, resolution=unicodedata.normalize("NFD", "Configuração refeita")
+        )
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.resolution, "Configuração refeita")
 
     def test_outro_tecnico_coordenador_e_solicitante_nao_concluem(self):
         for user in (self.joao, self.coord, self.ana):

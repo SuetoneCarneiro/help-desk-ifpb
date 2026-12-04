@@ -73,6 +73,12 @@ class ConcluirAtendimentoTests(TestCase):
         self.assertContains(response, DEZENOVE)  # o texto digitado volta no campo
         self.assert_inalterada(ticket)
 
+    def test_recusa_3_quebra_de_linha_enviada_pelo_navegador_conta_uma_vez(self):
+        ticket = self.ordem()
+        response = self.concluir(ticket, "Fonte trocada.\r\nTudo")
+        self.assertContains(response, RECUSA_3.format(n=19))
+        self.assert_inalterada(ticket)
+
     def test_descricao_em_mais_de_uma_linha_conclui_e_guarda_as_quebras(self):
         ticket = self.ordem()
         texto = "Fonte trocada.\nCabo de rede refeito."
