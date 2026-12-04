@@ -151,6 +151,7 @@ Resultado: aceito como veio — as Recusas 2 e 3 têm os dados prontos, mas a de
 comando `seed` (`tickets/seed.py` e `tickets/management/commands/seed.py`), idempotente, com 11 contas (senha `helpdesk123`), 7 locais, 6 tipos e 31 chamados em todos os status; cenários da Recusa 1 (Diego com 5 ordens), da Recusa 2 (ordem da Carla) e da Recusa 3 (ordem em andamento do Bruno); seed rodando na subida do Docker; seção "Dados iniciais de validação" no README com as contas e os roteiros; testes unitários dos dados e de integração dos roteiros pela tela.
 
 ## 2026-11-30 — Pedro Arthur de Holanda Nery — Dashboard do solicitante (PA03)
+
 ## 2026-11-29 — Pedro Lucas — validação da suíte com execução aleatória (PL16)
 
 Ferramenta: Cursor.
@@ -161,11 +162,13 @@ Prompt:
 
 Resultado: aceito como veio — a suíte já era independente da ordem; a entrega é a rodada invertida na CI e a documentação.
 suíte de 171 testes rodada na ordem normal, invertida, com três sementes de `--shuffle` e com cada teste sozinho, sempre passando; revisão do código dos testes sem nenhum compartilhamento indevido de dados, então nada precisou ser corrigido; passo "Testes em ordem invertida" na CI; como reproduzir uma semente no README; auditoria e regras para os testes da US5–US10 em `docs/plano-pl16-execucao-aleatoria.md`.
+
 ## 2026-11-29 — Pedro Arthur de Holanda Nery — Tela de autenticação (PA02)
 
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+
 > Criar o painel inicial do solicitante com indicadores dos próprios chamados,
 > lista de recentes e atalhos para abertura e acompanhamento, preservando a
 > privacidade entre solicitantes.
@@ -174,6 +177,7 @@ Resultado: aceito. Validei o funcionamento do painel. Os indicadores e os
 cinco chamados mais recentes usam a consulta visible_to do usuário autenticado.
 Os testes de integração cobrem os totais por status, o isolamento entre
 solicitantes, a ordenação dos recentes, os links e o estado vazio.
+
 > Desenvolver a tela de login com usuário e senha para solicitantes,
 > coordenadores e técnicos, integrar à autenticação do Django, exibir erros
 > de credenciais e garantir acesso ao painel por papel e encerramento da sessão.
@@ -190,26 +194,29 @@ do Python medido e todos os hooks locais aprovados.
 Ferramenta: Claude Code.
 
 Prompt:
+
 > Atualizei o repositório com os novos PRs do time. Verifique e organize o plano para a SU08 (recusa de chamados com justificativa) [...] Tudo certo. Implemente
 
 Resultado: aceito como veio -
- serviço `refuse_ticket` (coordenador, status aberto/atribuído, motivo obrigatório, releitura com trava), `Ticket.REFUSABLE_STATUSES` e `is_refusable`, rota POST de recusa com modal da PA01 no detalhe, testes unitários e de integração (`test_refuse_ticket.py`), plano em `docs/plano-su08-recusa.md`; constante registrada no `CLAUDE.md` e na modelagem, e linha da US5 atualizada na matriz da PL11.
+serviço `refuse_ticket` (coordenador, status aberto/atribuído, motivo obrigatório, releitura com trava), `Ticket.REFUSABLE_STATUSES` e `is_refusable`, rota POST de recusa com modal da PA01 no detalhe, testes unitários e de integração (`test_refuse_ticket.py`), plano em `docs/plano-su08-recusa.md`; constante registrada no `CLAUDE.md` e na modelagem, e linha da US5 atualizada na matriz da PL11.
 
 ## 2026-12-01 — Suetone — consulta geral com atrasos e produtividade por técnico (SU09 e SU10)
 
 Ferramenta: Claude Code.
 
 Prompt:
+
 > Queria implementar as tasks SU09 e SU10 no próximo PR. Analise a viabilidade disso [...] Planeje a SU09 e SU10 e me pergunte sobre as decisões que precisam ser tomadas no plano [...] Plano revisado. Implemente
 
 Resultado: aceito como veio -
- consulta geral do coordenador com atrasos e filtros (status, técnico, só atrasados, local e tipo), relatório de produtividade por técnico (`services.productivity_report`: concluídas no período pela data de conclusão, tempo médio, % no prazo; últimos 30 dias por padrão), filtro de template `duration`, links no menu e no painel do coordenador, testes e plano em `docs/plano-su09-su10-consulta-produtividade.md`; matriz da PL11 atualizada para US6 e US7.
+consulta geral do coordenador com atrasos e filtros (status, técnico, só atrasados, local e tipo), relatório de produtividade por técnico (`services.productivity_report`: concluídas no período pela data de conclusão, tempo médio, % no prazo; últimos 30 dias por padrão), filtro de template `duration`, links no menu e no painel do coordenador, testes e plano em `docs/plano-su09-su10-consulta-produtividade.md`; matriz da PL11 atualizada para US6 e US7.
 
 ## 2026-12-02 — Pedro Lucas — hasher de senha rápido nos testes
 
 Ferramenta: Cursor.
 
 Prompt:
+
 > Analise o estado atual do projeto e verifique o que é viável implementar agora após o merge que fiz dos meninos na main. [Escolha: suíte mais rápida com hasher de senha rápido só nos testes.]
 
 Resultado: aceito como veio — o hasher rápido vale só para a suíte; o sistema, o seed e o Docker continuam com o PBKDF2 padrão.
@@ -220,16 +227,18 @@ runner `config/test_runner.py` (`TEST_RUNNER` no `settings.py`) que usa o `MD5Pa
 Ferramenta: Claude Code.
 
 Prompt:
+
 > Prepare para as últimas tasks: SU11 até SU13 [...] Se deixarmos os testes das recusas para Pedro Lucas implementar, poderemos ter problemas com o requisito de cobertura de testes que temos na pipeline? [...] Implemente com os testes mínimos das recusas. Documente isso no texto do PR e como comentário nos cards da PL13 e PL14. Implemente o plano da SU11 até a SU13
 
-Resultado: aceito como veio - 
- lista "Minhas ordens" por prioridade e prazo (`for_technician_queue`), serviços `start_ticket` (**Recusa 2**) e `complete_ticket` (**Recusa 3**, 20 caracteres depois do `strip`) com releitura com trava, botão de iniciar e página de conclusão, painel do técnico com os números, testes mínimos das recusas (complemento: PL13 e PL14), teste do fluxo completo e teste com CSRF ligado (bug do `include ... only` achado no navegador), plano em `docs/plano-su11-su13-ordens-tecnico.md`; matriz da PL11 atualizada para US8, US9 e US10.
+Resultado: aceito como veio -
+lista "Minhas ordens" por prioridade e prazo (`for_technician_queue`), serviços `start_ticket` (**Recusa 2**) e `complete_ticket` (**Recusa 3**, 20 caracteres depois do `strip`) com releitura com trava, botão de iniciar e página de conclusão, painel do técnico com os números, testes mínimos das recusas (complemento: PL13 e PL14), teste do fluxo completo e teste com CSRF ligado (bug do `include ... only` achado no navegador), plano em `docs/plano-su11-su13-ordens-tecnico.md`; matriz da PL11 atualizada para US8, US9 e US10.
 
 ## 2026-12-03 — Pedro Lucas — revisão e complemento dos testes das Recusas 2 e 3 (PL13 e PL14)
 
 Ferramenta: Cursor.
 
 Prompt:
+
 > Verifique o estado do projeto para implementarmos as próximas tasks [...] Testes mínimos da Recusa 2 já entram com a SU12 [...] Proposta de complemento para o PL13: conferir a mensagem completa da recusa no serviço; iniciar pelo detalhe de uma ordem de outro técnico [...] um teste com o cenário recusa_2 do seed [...] Proposta de complemento para o PL14: conferir a mensagem completa; descrição com quebras de linha e com acentos; um teste com o cenário recusa_3 do seed; revisar os nomes e a organização dos testes. [Decisões: corrigir no serviço a contagem de quebras de linha e acentos decompostos; uma branch com vários commits.]
 
 Resultado: aceito com ajustes — além dos testes, corrigi no serviço a contagem de quebras de linha e acentos decompostos na Recusa 3, que deixava passar 19 caracteres.
@@ -240,7 +249,19 @@ PL13: `RECUSA_2` em `factories.py` com a mensagem completa conferida para os tr�
 Ferramenta: Cursor.
 
 Prompt:
+
 > [Task] PL15 — Testes de autorização e integridade dos dados (US2, US10) [...] solicitante acessando chamado de outro solicitante; solicitante tentando acessar funcionalidades de coordenador; coordenador tentando iniciar ou concluir ordens; técnico acessando ordem de outro técnico; usuários não autenticados acessando rotas protegidas; verificar as respostas HTTP e o estado do banco após as tentativas; caso exista API, testar as permissões também por ela.
 
 Resultado: aceito como veio — o projeto não tem API, então as permissões foram testadas pelas rotas das telas; o relatório liberado só na view continuou barrado pelo serviço, como esperado.
 `tickets/tests/integration/test_autorizacao.py`: matriz com as 16 combinações de rota e método × 6 atores, cada caso numa transação desfeita, conferindo a resposta HTTP e o banco de chamados antes e depois (o autorizado grava, os negados não); teste que quebra se uma rota nova ficar fora da matriz; admin do Django fechado para todos os papéis. Sem API no projeto. Conferido quebrando a proteção de propósito em quatro views; a quinta (relatório liberado só na view) continuou barrada pelo serviço. Seção da PL15 na matriz da PL11.
+
+## 2026-12-03 — Pedro Lucas — revisão das dez histórias de usuário (TEAM02)
+
+Ferramenta: Cursor.
+
+Prompt:
+
+> [Task] TEAM02 — Revisão das dez histórias de usuário (US1–US10) [...] Revisar US1 até US10. Conferir as funcionalidades de cada papel. Conferir os critérios de aceitação. Verificar se as restrições de acesso estão funcionando. Registrar histórias que eventualmente não tenham sido implementadas. Atualizar o README com o estado final do escopo.
+
+Resultado: aceito como veio — as dez histórias foram conferidas pela tela com o seed (35 de 35 itens) e nenhuma ficou pendente; falta só a conferência visual no navegador com o time.
+Roteiro de aceite num banco novo com o `seed`, entrando pela tela com as contas do README: 35 de 35 itens conferidos (28 critérios das histórias e 7 restrições por papel). Nenhuma história pendente. Registro em `docs/revisao-team02-historias.md` e seção "Estado final do escopo" no README. O roteiro foi um script temporário, fora do repositório; os critérios já estão cobertos pela suíte (matriz da PL11, matriz de autorização da PL15 e `test_seed_demo.py`).
