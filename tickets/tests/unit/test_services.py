@@ -9,6 +9,7 @@ from tickets.models import Ticket
 from tickets.tests.factories import (
     RECUSA_1,
     RECUSA_2,
+    RECUSA_3,
     ajustar_datas,
     criar_chamado,
     criar_local_e_tipo,
@@ -667,19 +668,50 @@ class CompleteTicketTests(TestCase):
 
     def test_recusa_3_descricao_curta_nao_conclui_e_nada_e_gravado(self):
         casos = {
-            "19 caracteres": self.VINTE[:19],
-            "19 com espaços nas pontas": f"   {self.VINTE[:19]}   ",
-            "só espaços": " " * 25,
-            "vazia": "",
+            "19 caracteres": (self.VINTE[:19], 19),
+            "19 com espaços nas pontas": (f"   {self.VINTE[:19]}   ", 19),
+            "só espaços": (" " * 25, 0),
+            "vazia": ("", 0),
+            "nula": (None, 0),
         }
-        for caso, texto in casos.items():
+        for caso, (texto, tamanho) in casos.items():
             with self.subTest(caso=caso):
                 ticket = self.ordem()
                 with self.assertRaisesMessage(
-                    services.TicketRuleError, "pelo menos 20 caracteres"
+                    services.TicketRuleError, RECUSA_3.format(n=tamanho)
                 ):
-                    self.concluir(ticket, resolution=texto)
+                    services.complete_ticket(
+                        user=self.maria, ticket=ticket, resolution=texto
+                    )
                 self.assert_inalterada(ticket)
+
+    def test_acentos_contam_como_caractere_e_nao_como_byte(self):
+        vinte = "Configuração refeita"
+        dezenove = "Configuração feita."
+        self.assertEqual((len(vinte), len(vinte.encode())), (20, 22))
+        self.assertEqual((len(dezenove), len(dezenove.encode())), (19, 21))
+
+        curta = self.ordem()
+        with self.assertRaisesMessage(services.TicketRuleError, RECUSA_3.format(n=19)):
+            self.concluir(curta, resolution=dezenove)
+        self.assert_inalterada(curta)
+
+        ticket = self.ordem()
+        self.concluir(ticket, resolution=vinte)
+        ticket.refresh_from_db()
+        self.assertEqual((ticket.status, ticket.resolution), (Status.CONCLUIDO, vinte))
+
+    def test_quebra_de_linha_conta_um_caractere_e_fica_na_descricao(self):
+        vinte = "Troquei a fonte.\nOk!"
+        curta = self.ordem()
+        with self.assertRaisesMessage(services.TicketRuleError, RECUSA_3.format(n=19)):
+            self.concluir(curta, resolution=vinte[:-1])
+        self.assert_inalterada(curta)
+
+        ticket = self.ordem()
+        self.concluir(ticket, resolution=f"\n{vinte}\n")
+        ticket.refresh_from_db()
+        self.assertEqual((ticket.status, ticket.resolution), (Status.CONCLUIDO, vinte))
 
     def test_outro_tecnico_coordenador_e_solicitante_nao_concluem(self):
         for user in (self.joao, self.coord, self.ana):
@@ -687,6 +719,15 @@ class CompleteTicketTests(TestCase):
                 ticket = self.ordem()
                 with self.assertRaises(PermissionDenied):
                     self.concluir(ticket, user=user)
+                self.assert_inalterada(ticket)
+
+    def test_permissao_vem_antes_da_descricao(self):
+        """Quem não pode concluir não recebe a dica do tamanho mínimo."""
+        for user in (self.joao, self.coord, self.ana):
+            with self.subTest(user=user.username):
+                ticket = self.ordem()
+                with self.assertRaises(PermissionDenied):
+                    self.concluir(ticket, resolution="curta", user=user)
                 self.assert_inalterada(ticket)
 
     def test_so_ordem_em_andamento_pode_ser_concluida(self):
