@@ -8,6 +8,7 @@ from tickets import services
 from tickets.models import Ticket
 from tickets.tests.factories import (
     RECUSA_1,
+    RECUSA_2,
     ajustar_datas,
     criar_chamado,
     criar_local_e_tipo,
@@ -580,15 +581,23 @@ class StartTicketTests(TestCase):
 
     def test_recusa_2_outro_tecnico_nao_inicia_e_nada_e_gravado(self):
         ticket = self.ordem()
-        with self.assertRaisesMessage(PermissionDenied, "técnico designado"):
+        with self.assertRaisesMessage(PermissionDenied, RECUSA_2):
             services.start_ticket(user=self.joao, ticket=ticket)
         self.assert_inalterada(ticket)
+
+    def test_recusa_2_vem_antes_do_status_e_nao_revela_a_situacao_da_ordem(self):
+        for status in (Status.EM_ANDAMENTO, Status.CONCLUIDO, Status.CANCELADO):
+            with self.subTest(status=status):
+                ticket = self.ordem(status)
+                with self.assertRaisesMessage(PermissionDenied, RECUSA_2):
+                    services.start_ticket(user=self.joao, ticket=ticket)
+                self.assert_inalterada(ticket)
 
     def test_coordenador_e_solicitante_nao_iniciam(self):
         for user in (self.coord, self.ana):
             with self.subTest(user=user.username):
                 ticket = self.ordem()
-                with self.assertRaises(PermissionDenied):
+                with self.assertRaisesMessage(PermissionDenied, RECUSA_2):
                     services.start_ticket(user=user, ticket=ticket)
                 self.assert_inalterada(ticket)
 

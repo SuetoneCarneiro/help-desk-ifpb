@@ -16,6 +16,9 @@ RECUSA_1 = (
     "Escolha outro técnico ou aguarde a conclusão de uma delas."
 )
 
+# Mensagem da Recusa 2 (US9), no serviço. Pela tela, outro técnico recebe 404.
+RECUSA_2 = "Só o técnico designado inicia o atendimento."
+
 # Status que exigem técnico e prioridade (CheckConstraint do model).
 EM_ATENDIMENTO = (
     Ticket.Status.ATRIBUIDO,
