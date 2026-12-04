@@ -48,7 +48,7 @@ O que o card chama de arquivo vira **o lugar onde aquele tipo de teste mora** (s
 | `integration/test_tickets.py` | `tickets/tests/integration/test_open_ticket.py`, `test_consulta.py`, `test_cancel_ticket.py` | abrir, listar e detalhar, cancelar |
 | `integration/test_assignment.py` | `tickets/tests/integration/test_queue.py`, `test_assign_ticket.py` | fila com filtros e atribuição (Recusa 1) |
 | `integration/test_refusal.py` | `tickets/tests/integration/test_refuse_ticket.py` | recusa de chamado pelo coordenador (US5) |
-| `integration/test_service_orders.py` | **a criar** como `tickets/tests/integration/test_start_ticket.py` e `test_complete_ticket.py` (e a lista do técnico) | ordens do técnico, iniciar (Recusa 2) e concluir (Recusa 3) |
+| `integration/test_service_orders.py` | `tickets/tests/integration/test_orders.py`, `test_start_ticket.py`, `test_complete_ticket.py` e `test_fluxo_completo.py` | ordens do técnico, iniciar (Recusa 2), concluir (Recusa 3) e o fluxo de ponta a ponta |
 | `integration/test_reports.py` | `tickets/tests/integration/test_overview.py` e `test_productivity.py` | visão geral com atrasados (US6) e produtividade (US7) |
 
 Os nomes dos arquivos novos seguem o padrão já usado (`test_<ação>_ticket.py`).
@@ -67,9 +67,9 @@ Legenda: ✅ existe · 🟡 parcial (só uma camada) · ❌ falta (a funcionalid
 | **US5** recusar chamado | ✅ | ✅ | ✅ | ✅ motivo vazio; status não permite | SU08 |
 | **US6** visão geral e atrasados | ✅ | ✅ | ✅ | ✅ solicitante/técnico = 403; concluído fora do prazo não é atrasado | SU09 |
 | **US7** produtividade por técnico | ✅ | ✅ | ✅ | ✅ solicitante/técnico = 403; datas invertidas | SU10 |
-| **US8** ordens do técnico | ❌ | ❌ | ❌ | — | SU11 |
-| **US9** iniciar — **Recusa 2** | 🟡 política | ❌ | ❌ | ❌ ordem de outro técnico | a confirmar no Trello |
-| **US10** concluir — **Recusa 3** | 🟡 política | ❌ | ❌ | ❌ descrição < 20 caracteres | a confirmar no Trello |
+| **US8** ordens do técnico | ✅ | ✅ | ✅ | ✅ ordens de outro técnico não aparecem; coordenador/solicitante = 403 | SU11 |
+| **US9** iniciar — **Recusa 2** | ✅ | ✅ | ✅ | ✅ ordem de outro técnico (mínimo; complemento: PL13) | SU12 |
+| **US10** concluir — **Recusa 3** | ✅ | ✅ | ✅ | ✅ descrição < 20 caracteres (mínimo; complemento: PL14) | SU13 |
 
 ### Onde está cada teste que já existe
 
@@ -93,9 +93,22 @@ Legenda: ✅ existe · 🟡 parcial (só uma camada) · ❌ falta (a funcionalid
 - Unitário: `test_services.RefuseTicketTests` — `test_recusa_aberto_e_atribuido_com_data_e_motivo`, `test_recusa_sem_motivo_sem_gravar`, `test_rejeita_status_que_nao_permitem_recusar_sem_gravar`, `test_quem_nao_e_coordenador_recebe_acesso_negado_sem_gravar`, `test_instancia_velha_e_reconferida_no_banco`; `test_models.TicketIsRefusableTests`; `test_forms.TicketRefuseFormTests`.
 - Integração: `test_refuse_ticket` — `test_coordenador_recusa_e_volta_ao_detalhe_com_confirmacao_e_motivo`, `test_sem_motivo_volta_com_erro_e_nao_grava`, `test_status_que_nao_permite_volta_com_erro_e_nao_grava`, `test_solicitante_e_tecnico_recebem_403_sem_gravar`, `test_solicitante_ve_data_e_motivo_no_detalhe_do_proprio_chamado`.
 
-**US9, US10 — só a camada de política**
+**US8 — ordens do técnico**
+- Unitário: `test_models.ForTechnicianQueueTests.test_so_pendentes_por_prioridade_e_depois_prazo`.
+- Integração: `test_orders` — `test_tecnico_ve_so_as_proprias_pendentes_por_prioridade_e_prazo`, `test_coordenador_e_solicitante_recebem_403`, `test_menu_e_painel_do_tecnico`.
+
+**US9 — iniciar (Recusa 2)** — testes mínimos da SU12; revisão e complemento no PL13
+- Política: `test_policies.PoliticasPorChamadoTests` (`can_start_ticket` libera só o técnico designado).
+- Unitário: `test_services.StartTicketTests` — `test_tecnico_designado_inicia_com_data`, **`test_recusa_2_outro_tecnico_nao_inicia_e_nada_e_gravado`**, `test_coordenador_e_solicitante_nao_iniciam`, `test_so_ordem_atribuida_pode_ser_iniciada`, `test_instancia_velha_e_reconferida_no_banco`; `test_models.TicketIsStartableAndCompletableTests`.
+- Integração: `test_start_ticket` — `test_tecnico_designado_inicia_pela_lista_e_volta_para_ela`, **`test_recusa_2_outro_tecnico_recebe_404_e_a_ordem_nao_muda`**, `test_coordenador_e_solicitante_recebem_403_sem_gravar`; `IniciarComCsrfTests` (o botão envia o token CSRF).
+
+**US10 — concluir (Recusa 3)** — testes mínimos da SU13; revisão e complemento no PL14
+- Política: `test_policies.PoliticasPorChamadoTests` (`can_complete_ticket` libera só o técnico designado).
+- Unitário: `test_services.CompleteTicketTests` — `test_exatamente_20_caracteres_conclui_com_data_e_descricao`, **`test_recusa_3_descricao_curta_nao_conclui_e_nada_e_gravado`** (19, 19 com espaços nas pontas, só espaços, vazia), `test_outro_tecnico_coordenador_e_solicitante_nao_concluem`, `test_so_ordem_em_andamento_pode_ser_concluida`; `test_forms.TicketCompleteFormTests`.
+- Integração: `test_complete_ticket` — `test_conclui_com_20_caracteres_e_volta_para_minhas_ordens`, **`test_recusa_3_com_19_caracteres_mantem_o_texto_e_nao_grava`**, `test_outro_tecnico_recebe_404_sem_gravar`; `test_fluxo_completo` (US1 → US4 → US9 → US10 → US7).
+
+**Política dos outros papéis**
 - `test_policies.PoliticasPorPapelTests`: `can_refuse_ticket`, `can_view_all_tickets` e `can_view_reports` liberam só o coordenador.
-- `test_policies.PoliticasPorChamadoTests`: `can_start_ticket` e `can_complete_ticket` liberam só o técnico designado; `test_chamado_sem_tecnico_nao_pode_ser_iniciado_nem_concluido`.
 
 **US6 — visão geral e atrasados**
 - Unitário: `test_models.TicketQuerySetTests.test_overdue_traz_so_ordens_em_atendimento_com_prazo_vencido`, `TicketIsOverdueTests`; `test_forms.TicketOverviewFilterFormTests`.

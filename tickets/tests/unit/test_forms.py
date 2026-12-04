@@ -8,6 +8,7 @@ from tickets.forms import (
     ProductivityReportForm,
     TicketAssignForm,
     TicketCancelForm,
+    TicketCompleteForm,
     TicketOpenForm,
     TicketOverviewFilterForm,
     TicketQueueFilterForm,
@@ -241,3 +242,11 @@ class ProductivityReportFormTests(SimpleTestCase):
         )
         form = ProductivityReportForm({"start": "2026-11-06", "end": "2026-11-05"})
         self.assertIn("data inicial", form.non_field_errors()[0])
+
+
+class TicketCompleteFormTests(SimpleTestCase):
+    def test_descricao_obrigatoria_e_o_minimo_fica_no_servico(self):
+        self.assertIn("resolution", TicketCompleteForm({"resolution": "  "}).errors)
+        # 5 caracteres passam no form: quem recusa é o serviço (Recusa 3).
+        self.assertTrue(TicketCompleteForm({"resolution": "Feito"}).is_valid())
+        self.assertIn("20", TicketCompleteForm().fields["resolution"].help_text)

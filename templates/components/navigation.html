@@ -14,6 +14,12 @@
         Abrir chamado
       </a>
     {% endif %}
+    {% if user.is_tecnico %}
+      <a href="{% url 'tickets:orders' %}"
+         {% if current == 'tickets:orders' %}aria-current="page"{% endif %}>
+        Minhas ordens
+      </a>
+    {% endif %}
     {% if user.is_coordenador %}
       <a href="{% url 'tickets:queue' %}"
          {% if current == 'tickets:queue' %}aria-current="page"{% endif %}>

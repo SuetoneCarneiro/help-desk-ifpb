@@ -5,6 +5,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
 from django.views.generic import DetailView, ListView, TemplateView
 
@@ -16,13 +17,20 @@ from .forms import (
     ProductivityReportForm,
     TicketAssignForm,
     TicketCancelForm,
+    TicketCompleteForm,
     TicketOpenForm,
     TicketOverviewFilterForm,
     TicketQueueFilterForm,
     TicketRefuseForm,
 )
 from .models import Ticket
-from .policies import can_assign_ticket, can_cancel_ticket, can_refuse_ticket
+from .policies import (
+    can_assign_ticket,
+    can_cancel_ticket,
+    can_complete_ticket,
+    can_refuse_ticket,
+    can_start_ticket,
+)
 
 
 @require_http_methods(["GET", "POST"])
@@ -83,6 +91,12 @@ class TicketDetailView(LoginRequiredMixin, VisibleTicketsMixin, DetailView):
         )
         if context["can_refuse"]:
             context["refuse_form"] = TicketRefuseForm()
+        context["can_start"] = (
+            can_start_ticket(self.request.user, ticket) and ticket.is_startable
+        )
+        context["can_complete"] = (
+            can_complete_ticket(self.request.user, ticket) and ticket.is_completable
+        )
         return context
 
 
@@ -235,3 +249,80 @@ class ProductivityReportView(RoleRequiredMixin, TemplateView):
                 user=self.request.user, **form.cleaned_data
             )
         return context
+
+
+class TechnicianOrderListView(RoleRequiredMixin, VisibleTicketsMixin, ListView):
+    """US8: ordens pendentes do técnico, por prioridade e prazo.
+
+    Sem paginação: pela Recusa 1, um técnico tem no máximo 5 ordens pendentes.
+    """
+
+    allowed_roles = (User.Role.TECNICO,)
+    template_name = "tickets/order_list.html"
+    context_object_name = "order_list"
+
+    def get_queryset(self):
+        return super().get_queryset().for_technician_queue()
+
+
+def _redirect_back(request, ticket):
+    """Volta para a página de onde veio o botão (lista ou detalhe), se for daqui."""
+    next_url = request.POST.get("next", "")
+    if url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(next_url)
+    return redirect("tickets:detail", pk=ticket.pk)
+
+
+@require_http_methods(["POST"])
+@role_required(User.Role.TECNICO)
+def ticket_start(request, pk):
+    """US9: inicia o atendimento. Regra em ``services.start_ticket``.
+
+    **Recusa 2** pela tela: a ordem de outro técnico não está no ``visible_to``
+    dele → 404 (não revela que ela existe). Outro papel → 403.
+    """
+    ticket = get_object_or_404(Ticket.objects.visible_to(request.user), pk=pk)
+    try:
+        services.start_ticket(user=request.user, ticket=ticket)
+    except services.TicketRuleError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, f"Atendimento da ordem #{ticket.pk} iniciado.")
+    return _redirect_back(request, ticket)
+
+
+@require_http_methods(["GET", "POST"])
+@role_required(User.Role.TECNICO)
+def ticket_complete(request, pk):
+    """US10: conclui a ordem com a descrição do serviço. Regra em
+    ``services.complete_ticket``.
+
+    **Recusa 3**: descrição com menos de 20 caracteres → a página volta com a
+    mensagem e com o texto digitado. Ordem de outro técnico → 404; outro papel → 403.
+    """
+    ticket = get_object_or_404(
+        Ticket.objects.visible_to(request.user).select_related(
+            "requester", "location", "category"
+        ),
+        pk=pk,
+    )
+    if request.method == "GET" and not ticket.is_completable:
+        messages.error(request, "Só é possível concluir ordens em andamento.")
+        return redirect("tickets:detail", pk=ticket.pk)
+
+    form = TicketCompleteForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            services.complete_ticket(
+                user=request.user, ticket=ticket, **form.cleaned_data
+            )
+        except services.TicketRuleError as error:
+            form.add_error(None, str(error))
+        else:
+            messages.success(request, f"Ordem #{ticket.pk} concluída.")
+            return redirect("tickets:orders")
+    return render(
+        request, "tickets/ticket_complete.html", {"ticket": ticket, "form": form}
+    )

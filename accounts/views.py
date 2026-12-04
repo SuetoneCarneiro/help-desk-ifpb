@@ -22,6 +22,15 @@ def home(request):
             "location", "category"
         ).order_by("-created_at", "-pk")[:5]
 
+    if request.user.is_tecnico:
+        context["technician_summary"] = Ticket.objects.visible_to(
+            request.user
+        ).aggregate(
+            assigned=Count("pk", filter=Q(status=Ticket.Status.ATRIBUIDO)),
+            in_progress=Count("pk", filter=Q(status=Ticket.Status.EM_ANDAMENTO)),
+            completed=Count("pk", filter=Q(status=Ticket.Status.CONCLUIDO)),
+        )
+
     if request.user.is_coordenador:
         context["overdue_count"] = (
             Ticket.objects.visible_to(request.user).overdue().count()

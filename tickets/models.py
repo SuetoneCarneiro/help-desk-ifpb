@@ -65,6 +65,11 @@ class TicketQuerySet(models.QuerySet):
         now = now or timezone.now()
         return self.technician_load().filter(due_at__lt=now)
 
+    def for_technician_queue(self):
+        """US8: ordens pendentes, urgente primeiro e, na mesma prioridade, o
+        prazo mais próximo."""
+        return self.technician_load().order_by("-priority", "due_at", "pk")
+
     def queue(self):
         """Fila do coordenador (US4): abertos, quem espera há mais tempo primeiro."""
         return self.filter(status=Ticket.Status.ABERTO).order_by("created_at", "pk")
@@ -102,6 +107,8 @@ class Ticket(models.Model):
     MAX_ACTIVE_PER_REQUESTER = 3
     # US4 (Recusa 1): técnico com isto em TECHNICIAN_LOAD_STATUSES não recebe outra.
     MAX_LOAD_PER_TECHNICIAN = 5
+    # US10 (Recusa 3): mínimo de caracteres da descrição do serviço realizado.
+    MIN_RESOLUTION_LENGTH = 20
 
     DEADLINE_BY_PRIORITY = MappingProxyType(
         {
@@ -211,6 +218,16 @@ class Ticket(models.Model):
     def is_cancellable(self) -> bool:
         """US3: o status ainda permite cancelar (aberto ou atribuído)."""
         return self.status in self.CANCELLABLE_STATUSES
+
+    @property
+    def is_startable(self) -> bool:
+        """US9: só ordem atribuída pode ter o atendimento iniciado."""
+        return self.status == self.Status.ATRIBUIDO
+
+    @property
+    def is_completable(self) -> bool:
+        """US10: só ordem em andamento pode ser concluída."""
+        return self.status == self.Status.EM_ANDAMENTO
 
     @property
     def is_refusable(self) -> bool:

@@ -40,6 +40,20 @@ class TicketRefuseForm(forms.Form):
     )
 
 
+class TicketCompleteForm(forms.Form):
+    """US10: descrição do serviço realizado.
+
+    O mínimo de 20 caracteres (Recusa 3) é regra do serviço, não do form: assim
+    a mensagem é a mesma por qualquer porta de entrada.
+    """
+
+    resolution = forms.CharField(
+        label="Descrição do serviço realizado",
+        help_text=f"Pelo menos {Ticket.MIN_RESOLUTION_LENGTH} caracteres.",
+        widget=forms.Textarea(attrs={"rows": 4}),
+    )
+
+
 class CategoryLocationFilterForm(forms.Form):
     """Filtros por tipo de equipamento e local, comuns à fila e à consulta geral.
 
