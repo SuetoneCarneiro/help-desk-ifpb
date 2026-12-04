@@ -68,8 +68,8 @@ Legenda: ✅ existe · 🟡 parcial (só uma camada) · ❌ falta (a funcionalid
 | **US6** visão geral e atrasados | ✅ | ✅ | ✅ | ✅ solicitante/técnico = 403; concluído fora do prazo não é atrasado | SU09 |
 | **US7** produtividade por técnico | ✅ | ✅ | ✅ | ✅ solicitante/técnico = 403; datas invertidas | SU10 |
 | **US8** ordens do técnico | ✅ | ✅ | ✅ | ✅ ordens de outro técnico não aparecem; coordenador/solicitante = 403 | SU11 |
-| **US9** iniciar — **Recusa 2** | ✅ | ✅ | ✅ | ✅ ordem de outro técnico (mínimo; complemento: PL13) | SU12 |
-| **US10** concluir — **Recusa 3** | ✅ | ✅ | ✅ | ✅ descrição < 20 caracteres (mínimo; complemento: PL14) | SU13 |
+| **US9** iniciar — **Recusa 2** | ✅ | ✅ | ✅ | ✅ ordem de outro técnico; mensagem completa; recusa antes do status | SU12 (revisão: PL13) |
+| **US10** concluir — **Recusa 3** | ✅ | ✅ | ✅ | ✅ descrição < 20 caracteres; mensagem com a contagem; acentos e quebras de linha | SU13 (revisão: PL14) |
 
 ### Onde está cada teste que já existe
 
@@ -99,13 +99,18 @@ Legenda: ✅ existe · 🟡 parcial (só uma camada) · ❌ falta (a funcionalid
 
 **US9 — iniciar (Recusa 2)** — testes mínimos da SU12; revisão e complemento no PL13
 - Política: `test_policies.PoliticasPorChamadoTests` (`can_start_ticket` libera só o técnico designado).
-- Unitário: `test_services.StartTicketTests` — `test_tecnico_designado_inicia_com_data`, **`test_recusa_2_outro_tecnico_nao_inicia_e_nada_e_gravado`**, `test_coordenador_e_solicitante_nao_iniciam`, `test_so_ordem_atribuida_pode_ser_iniciada`, `test_instancia_velha_e_reconferida_no_banco`; `test_models.TicketIsStartableAndCompletableTests`.
-- Integração: `test_start_ticket` — `test_tecnico_designado_inicia_pela_lista_e_volta_para_ela`, **`test_recusa_2_outro_tecnico_recebe_404_e_a_ordem_nao_muda`**, `test_coordenador_e_solicitante_recebem_403_sem_gravar`; `IniciarComCsrfTests` (o botão envia o token CSRF).
+- Unitário: `test_services.StartTicketTests` — `test_tecnico_designado_inicia_com_data`, **`test_recusa_2_outro_tecnico_nao_inicia_e_nada_e_gravado`** (mensagem completa, `RECUSA_2` em `factories.py`), **`test_recusa_2_vem_antes_do_status_e_nao_revela_a_situacao_da_ordem`** (PL13), `test_coordenador_e_solicitante_nao_iniciam`, `test_so_ordem_atribuida_pode_ser_iniciada`, `test_instancia_velha_e_reconferida_no_banco`; `test_models.TicketIsStartableAndCompletableTests`.
+- Integração: `test_start_ticket` — `test_tecnico_designado_inicia_pela_lista_e_volta_para_ela`, **`test_recusa_2_outro_tecnico_recebe_404_e_a_ordem_nao_muda`**, **`test_recusa_2_outro_tecnico_nao_ve_a_ordem_nem_o_botao_de_iniciar`** (PL13), `test_coordenador_e_solicitante_recebem_403_sem_gravar`; `IniciarComCsrfTests` (o botão envia o token CSRF).
+- Roteiro do seed: `test_seed_demo` — `test_recusa_2_bruno_tenta_iniciar_a_ordem_da_carla`, `test_bruno_inicia_a_propria_ordem_do_roteiro` (PL13).
+- Conferido quebrando a regra de propósito: liberar qualquer técnico (7 falhas) e conferir o status antes da permissão (3 falhas).
 
 **US10 — concluir (Recusa 3)** — testes mínimos da SU13; revisão e complemento no PL14
 - Política: `test_policies.PoliticasPorChamadoTests` (`can_complete_ticket` libera só o técnico designado).
-- Unitário: `test_services.CompleteTicketTests` — `test_exatamente_20_caracteres_conclui_com_data_e_descricao`, **`test_recusa_3_descricao_curta_nao_conclui_e_nada_e_gravado`** (19, 19 com espaços nas pontas, só espaços, vazia), `test_outro_tecnico_coordenador_e_solicitante_nao_concluem`, `test_so_ordem_em_andamento_pode_ser_concluida`; `test_forms.TicketCompleteFormTests`.
-- Integração: `test_complete_ticket` — `test_conclui_com_20_caracteres_e_volta_para_minhas_ordens`, **`test_recusa_3_com_19_caracteres_mantem_o_texto_e_nao_grava`**, `test_outro_tecnico_recebe_404_sem_gravar`; `test_fluxo_completo` (US1 → US4 → US9 → US10 → US7).
+- Unitário: `test_services.CompleteTicketTests` — `test_exatamente_20_caracteres_conclui_com_data_e_descricao`, **`test_recusa_3_descricao_curta_nao_conclui_e_nada_e_gravado`** (19, 19 com espaços nas pontas, só espaços, vazia, nula; mensagem completa com a contagem, `RECUSA_3` em `factories.py`), `test_acentos_contam_como_caractere_e_nao_como_byte`, `test_quebra_de_linha_conta_um_caractere_e_fica_na_descricao`, `test_quebra_de_linha_do_navegador_conta_um_caractere`, `test_acento_decomposto_conta_um_caractere`, `test_permissao_vem_antes_da_descricao` (PL14), `test_outro_tecnico_coordenador_e_solicitante_nao_concluem`, `test_so_ordem_em_andamento_pode_ser_concluida`; `test_forms.TicketCompleteFormTests`.
+- Integração: `test_complete_ticket` — `test_conclui_com_20_caracteres_e_volta_para_minhas_ordens`, **`test_recusa_3_com_19_caracteres_mantem_o_texto_e_nao_grava`**, **`test_recusa_3_quebra_de_linha_enviada_pelo_navegador_conta_uma_vez`** e `test_descricao_em_mais_de_uma_linha_conclui_e_guarda_as_quebras` (PL14), `test_outro_tecnico_recebe_404_sem_gravar`; `test_fluxo_completo` (US1 → US4 → US9 → US10 → US7).
+- Roteiro do seed: `test_seed_demo.test_recusa_3_bruno_conclui_com_descricao_curta_e_depois_completa` (PL14).
+- Correção feita no PL14: o `<textarea>` envia a quebra de linha como `\r\n`, e o texto colado pode vir com o acento decomposto (NFD); os dois contavam 2 caracteres e deixavam passar descrições com 19. O `complete_ticket` agora normaliza o texto (NFC e `\n`) antes de contar.
+- Conferido quebrando a regra de propósito: exigir 21 (9 falhas), não tirar os espaços das pontas (4), contar bytes (1) e conferir a descrição antes da permissão (3).
 
 **Política dos outros papéis**
 - `test_policies.PoliticasPorPapelTests`: `can_refuse_ticket`, `can_view_all_tickets` e `can_view_reports` liberam só o coordenador.
@@ -139,4 +144,4 @@ E, para qualquer história:
 - [ ] nada de `skip` / `expectedFailure`;
 - [ ] passa com `--shuffle` e mantém a cobertura ≥ 95%.
 
-Os testes da Recusa 2 e da Recusa 3 são revisados pelo Pedro Lucas (mesmo papel do PL12 para a Recusa 1).
+Os testes da Recusa 2 e da Recusa 3 foram revisados e complementados pelo Pedro Lucas no PL13 e no PL14 (mesmo papel do PL12 para a Recusa 1).

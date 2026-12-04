@@ -212,8 +212,9 @@ Ferramenta: Cursor.
 Prompt:
 > Analise o estado atual do projeto e verifique o que é viável implementar agora após o merge que fiz dos meninos na main. [Escolha: suíte mais rápida com hasher de senha rápido só nos testes.]
 
-Resultado: <preencher: aceito como veio / aceito com ajustes — o quê>
+Resultado: aceito como veio — o hasher rápido vale só para a suíte; o sistema, o seed e o Docker continuam com o PBKDF2 padrão.
 runner `config/test_runner.py` (`TEST_RUNNER` no `settings.py`) que usa o `MD5PasswordHasher` só durante os testes; suíte de 233 testes caiu de 377 s para cerca de 9 s, passando com `--shuffle` e `--reverse` e com 100% de cobertura; teste que confere o hasher rápido na suíte e o PBKDF2 padrão no sistema (conferido removendo o runner de propósito); nota no README.
+
 ## 2026-12-03 — Suetone — ordens do técnico, início e conclusão do atendimento (SU11, SU12 e SU13)
 
 Ferramenta: Claude Code.
@@ -223,3 +224,13 @@ Prompt:
 
 Resultado: aceito como veio - 
  lista "Minhas ordens" por prioridade e prazo (`for_technician_queue`), serviços `start_ticket` (**Recusa 2**) e `complete_ticket` (**Recusa 3**, 20 caracteres depois do `strip`) com releitura com trava, botão de iniciar e página de conclusão, painel do técnico com os números, testes mínimos das recusas (complemento: PL13 e PL14), teste do fluxo completo e teste com CSRF ligado (bug do `include ... only` achado no navegador), plano em `docs/plano-su11-su13-ordens-tecnico.md`; matriz da PL11 atualizada para US8, US9 e US10.
+
+## 2026-12-03 — Pedro Lucas — revisão e complemento dos testes das Recusas 2 e 3 (PL13 e PL14)
+
+Ferramenta: Cursor.
+
+Prompt:
+> Verifique o estado do projeto para implementarmos as próximas tasks [...] Testes mínimos da Recusa 2 já entram com a SU12 [...] Proposta de complemento para o PL13: conferir a mensagem completa da recusa no serviço; iniciar pelo detalhe de uma ordem de outro técnico [...] um teste com o cenário recusa_2 do seed [...] Proposta de complemento para o PL14: conferir a mensagem completa; descrição com quebras de linha e com acentos; um teste com o cenário recusa_3 do seed; revisar os nomes e a organização dos testes. [Decisões: corrigir no serviço a contagem de quebras de linha e acentos decompostos; uma branch com vários commits.]
+
+Resultado: <preencher: aceito como veio / aceito com ajustes — o quê>
+PL13: `RECUSA_2` em `factories.py` com a mensagem completa conferida para os três papéis, recusa antes da conferência de status, ordem de outro técnico fora do detalhe e de "Minhas ordens", roteiro `recusa_2` do seed. PL14: `RECUSA_3` com a contagem, acentos (caracteres, não bytes), quebras de linha, permissão antes da descrição, roteiro `recusa_3` do seed; correção no `complete_ticket` para contar `\r\n` e acento decomposto como um caractere, com testes que falhavam antes. Testes conferidos quebrando a regra de propósito. README sem o aviso de que a demonstração dependia da US9 e da US10, roteiros das Recusas 2 e 3 completos; matriz da PL11 atualizada.
