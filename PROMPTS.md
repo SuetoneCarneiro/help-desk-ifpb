@@ -234,3 +234,13 @@ Prompt:
 
 Resultado: aceito com ajustes — além dos testes, corrigi no serviço a contagem de quebras de linha e acentos decompostos na Recusa 3, que deixava passar 19 caracteres.
 PL13: `RECUSA_2` em `factories.py` com a mensagem completa conferida para os três papéis, recusa antes da conferência de status, ordem de outro técnico fora do detalhe e de "Minhas ordens", roteiro `recusa_2` do seed. PL14: `RECUSA_3` com a contagem, acentos (caracteres, não bytes), quebras de linha, permissão antes da descrição, roteiro `recusa_3` do seed; correção no `complete_ticket` para contar `\r\n` e acento decomposto como um caractere, com testes que falhavam antes. Testes conferidos quebrando a regra de propósito. README sem o aviso de que a demonstração dependia da US9 e da US10, roteiros das Recusas 2 e 3 completos; matriz da PL11 atualizada.
+
+## 2026-12-03 — Pedro Lucas — testes de autorização e integridade dos dados (PL15)
+
+Ferramenta: Cursor.
+
+Prompt:
+> [Task] PL15 — Testes de autorização e integridade dos dados (US2, US10) [...] solicitante acessando chamado de outro solicitante; solicitante tentando acessar funcionalidades de coordenador; coordenador tentando iniciar ou concluir ordens; técnico acessando ordem de outro técnico; usuários não autenticados acessando rotas protegidas; verificar as respostas HTTP e o estado do banco após as tentativas; caso exista API, testar as permissões também por ela.
+
+Resultado: aceito como veio — o projeto não tem API, então as permissões foram testadas pelas rotas das telas; o relatório liberado só na view continuou barrado pelo serviço, como esperado.
+`tickets/tests/integration/test_autorizacao.py`: matriz com as 16 combinações de rota e método × 6 atores, cada caso numa transação desfeita, conferindo a resposta HTTP e o banco de chamados antes e depois (o autorizado grava, os negados não); teste que quebra se uma rota nova ficar fora da matriz; admin do Django fechado para todos os papéis. Sem API no projeto. Conferido quebrando a proteção de propósito em quatro views; a quinta (relatório liberado só na view) continuou barrada pelo serviço. Seção da PL15 na matriz da PL11.

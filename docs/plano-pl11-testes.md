@@ -126,6 +126,13 @@ Legenda: ✅ existe · 🟡 parcial (só uma camada) · ❌ falta (a funcionalid
 **Transversal — autenticação e papéis**
 - `accounts/tests/unit/test_permissions.py` e `accounts/tests/integration/test_auth.py`.
 
+**Transversal — autorização e integridade (PL15)**
+- `tickets/tests/integration/test_autorizacao.py` — `MatrizDeAutorizacaoTests`: as 16 combinações de rota e método × 6 atores (anônimo, dono, outro solicitante, coordenador, técnico designado, outro técnico). Cada caso confere a resposta (login com `?next=`, 200, 302, 403 ou 404) e compara o banco de chamados antes e depois: nenhuma tentativa negada grava nada, e o ator autorizado grava (controle de que o cenário está certo).
+- `test_toda_rota_do_sistema_esta_na_matriz`: rota nova sem linha na matriz quebra o teste. Ficam fora só `accounts:login` e `accounts:logout`, públicas de propósito.
+- `test_admin_do_django_nao_abre_para_nenhum_papel`: nenhum dos papéis é `is_staff`.
+- Não há API (as telas usam templates Django); as rotas da matriz são as únicas portas de entrada.
+- Conferido quebrando a proteção de propósito: detalhe sem login (1 falha), atribuição para qualquer papel (7), iniciar sem `visible_to` (1) e "Minhas ordens" para solicitante (2). Liberar o relatório de produtividade para o técnico só na view continua barrado pelo serviço (`ensure(can_view_reports)`), como manda a regra de conferir nas duas camadas.
+
 ## 5. Checklist para os testes que faltam
 
 Cada card que implementar uma história ainda aberta entra com os testes no mesmo PR (`CLAUDE.md`). Para as recusas oficiais, o mínimo é:
