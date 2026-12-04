@@ -242,5 +242,5 @@ Ferramenta: Cursor.
 Prompt:
 > [Task] PL15 — Testes de autorização e integridade dos dados (US2, US10) [...] solicitante acessando chamado de outro solicitante; solicitante tentando acessar funcionalidades de coordenador; coordenador tentando iniciar ou concluir ordens; técnico acessando ordem de outro técnico; usuários não autenticados acessando rotas protegidas; verificar as respostas HTTP e o estado do banco após as tentativas; caso exista API, testar as permissões também por ela.
 
-Resultado: <preencher: aceito como veio / aceito com ajustes — o quê>
+Resultado: aceito como veio — o projeto não tem API, então as permissões foram testadas pelas rotas das telas; o relatório liberado só na view continuou barrado pelo serviço, como esperado.
 `tickets/tests/integration/test_autorizacao.py`: matriz com as 16 combinações de rota e método × 6 atores, cada caso numa transação desfeita, conferindo a resposta HTTP e o banco de chamados antes e depois (o autorizado grava, os negados não); teste que quebra se uma rota nova ficar fora da matriz; admin do Django fechado para todos os papéis. Sem API no projeto. Conferido quebrando a proteção de propósito em quatro views; a quinta (relatório liberado só na view) continuou barrada pelo serviço. Seção da PL15 na matriz da PL11.
