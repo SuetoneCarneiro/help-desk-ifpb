@@ -1,6 +1,31 @@
 # help-desk-ifpb
 Sistema de Help Desk para o IFPB - Campus João Pessoa
 
+## Estado final do escopo
+
+As dez histórias de usuário estão implementadas e foram revisadas pelo time (TEAM02). Nenhuma ficou pendente. Detalhes da revisão, critério por critério, em [`docs/revisao-team02-historias.md`](docs/revisao-team02-historias.md).
+
+| História | Papel | Onde fica |
+| --- | --- | --- |
+| US1 abrir chamado | Solicitante | Novo chamado (`/chamados/novo/`) |
+| US2 acompanhar os próprios chamados | Solicitante | Meus chamados (`/chamados/`) e detalhe |
+| US3 cancelar chamado | Solicitante | Detalhe do chamado |
+| US4 fila e atribuição, com a **Recusa 1** | Coordenador | Fila (`/fila/`) |
+| US5 recusar chamado | Coordenador | Detalhe do chamado |
+| US6 visão geral e atrasados | Coordenador | Todos os chamados (`/chamados/todos/`) |
+| US7 produtividade por técnico | Coordenador | Relatório (`/relatorios/produtividade/`) |
+| US8 ordens do técnico | Técnico | Minhas ordens (`/ordens/`) |
+| US9 iniciar atendimento, com a **Recusa 2** | Técnico | Detalhe da ordem |
+| US10 concluir atendimento, com a **Recusa 3** | Técnico | Concluir ordem |
+
+As três recusas oficiais:
+
+- **Recusa 1:** o coordenador não atribui um chamado a um técnico que já tem 5 ordens pendentes.
+- **Recusa 2:** só o técnico designado inicia o atendimento; para os outros, a ordem não aparece (404).
+- **Recusa 3:** a conclusão exige uma descrição do serviço com pelo menos 20 caracteres.
+
+Cada papel só acessa as próprias telas: no papel errado, a resposta é 403; um chamado ou uma ordem que o usuário não pode ver responde 404; sem login, o sistema leva para a tela de entrada. Fora do escopo: o projeto não tem API, e o front-end é feito em templates Django.
+
 ## Como rodar com Docker
 
 Pré-requisito: [Docker](https://docs.docker.com/get-docker/) com o Docker Compose.
