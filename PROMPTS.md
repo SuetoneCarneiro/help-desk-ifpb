@@ -265,3 +265,18 @@ Prompt:
 
 Resultado: aceito como veio — as dez histórias foram conferidas pela tela com o seed (35 de 35 itens) e nenhuma ficou pendente; falta só a conferência visual no navegador com o time.
 Roteiro de aceite num banco novo com o `seed`, entrando pela tela com as contas do README: 35 de 35 itens conferidos (28 critérios das histórias e 7 restrições por papel). Nenhuma história pendente. Registro em `docs/revisao-team02-historias.md` e seção "Estado final do escopo" no README. O roteiro foi um script temporário, fora do repositório; os critérios já estão cobertos pela suíte (matriz da PL11, matriz de autorização da PL15 e `test_seed_demo.py`).
+
+## 2026-12-05 — Pedro Arthur de Holanda Nery — Formulário de abertura de chamados (PA04)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Criar a tela de abertura com local, tipo de equipamento e descrição,
+> identificar o solicitante pela sessão e exibir a confirmação ou a recusa
+> por limite de três chamados ativos.
+
+Resultado: aceito. Validei a abertura pelo formulário. A tela reutiliza os
+campos e alertas da PA01 e mantém o preenchimento quando o serviço recusa
+o quarto chamado ativo. A view passou a validar também o POST vazio.
+Os testes de integração cobrem os erros visíveis dos três campos e a
+preservação dos dados após a recusa.

@@ -37,7 +37,7 @@ from .policies import (
 @role_required(User.Role.SOLICITANTE)
 def ticket_create(request):
     """US1: formulário de abertura. A regra fica em ``services.open_ticket``."""
-    form = TicketOpenForm(request.POST or None)
+    form = TicketOpenForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         try:
             ticket = services.open_ticket(requester=request.user, **form.cleaned_data)

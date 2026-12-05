@@ -1,21 +1,40 @@
 {% extends "base.html" %}
-
-{% comment %}
-  Versão mínima do back-end (SU04). O PA04 troca HTML e CSS mantendo o contrato:
-  o form com os campos location, category e description; form.non_field_errors
-  traz a recusa da regra (limite de chamados ativos). A confirmação chega pelas
-  mensagens do base.html.
-{% endcomment %}
+{% load static %}
 
 {% block title %}Abrir chamado — Help Desk IFPB{% endblock %}
 
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'helpdesk/css/ticket-open.css' %}">
+{% endblock %}
+
 {% block content %}
-  <h1>Abrir chamado</h1>
-  <form method="post" action="{% url 'tickets:create' %}">
+  <header class="page-header">
+    <h1>Abrir chamado</h1>
+    <p>Solicitante: <strong>{{ user.get_full_name|default:user.username }}</strong></p>
+  </header>
+
+  <form class="ticket-open" method="post" action="{% url 'tickets:create' %}">
     {% csrf_token %}
-    {# form.as_p já mostra form.non_field_errors no topo. #}
-    {{ form.as_p }}
-    <button type="submit">Abrir chamado</button>
+
+    {% for error in form.non_field_errors %}
+      {% include "components/alert.html" with text=error level="error" only %}
+    {% endfor %}
+
+    <p class="ticket-open-note">Todos os campos são obrigatórios.</p>
+
+    <div class="ticket-open-selects">
+      {% include "components/field.html" with field=form.location only %}
+      {% include "components/field.html" with field=form.category only %}
+    </div>
+
+    {% include "components/field.html" with field=form.description only %}
+
+    <div class="ticket-open-actions">
+      <button class="button" type="submit">Abrir chamado</button>
+      <a class="button button-secondary" href="{% url 'accounts:home' %}">
+        Voltar ao painel
+      </a>
+    </div>
   </form>
-  <p><a href="{% url 'accounts:home' %}">Voltar ao painel</a></p>
 {% endblock %}
