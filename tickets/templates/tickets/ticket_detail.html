@@ -8,12 +8,21 @@
   de ação (iniciar, concluir) entram aqui nos cards deles.
 {% endcomment %}
 
+{% load static %}
+
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'helpdesk/css/ticket-tracking.css' %}">
+{% endblock %}
+
 {% block title %}Chamado #{{ ticket.pk }} — Help Desk IFPB{% endblock %}
 
 {% block content %}
   <h1>Chamado #{{ ticket.pk }}</h1>
 
-  <dl>
+  <section class="tracking-detail" aria-labelledby="tracking-detail-title">
+    <h2 id="tracking-detail-title">Dados do chamado</h2>
+    <dl class="tracking-facts">
     <dt>Status</dt>
     <dd>{% include "components/status.html" with ticket=ticket only %}</dd>
     <dt>Solicitante</dt>
@@ -60,7 +69,8 @@
       <dt>Motivo da recusa</dt>
       <dd>{{ ticket.refusal_reason|linebreaksbr }}</dd>
     {% endif %}
-  </dl>
+    </dl>
+  </section>
 
   {% if can_assign or can_refuse %}
     <p>

@@ -280,3 +280,18 @@ campos e alertas da PA01 e mantém o preenchimento quando o serviço recusa
 o quarto chamado ativo. A view passou a validar também o POST vazio.
 Os testes de integração cobrem os erros visíveis dos três campos e a
 preservação dos dados após a recusa.
+
+## 2026-12-06 — Pedro Arthur de Holanda Nery — Acompanhamento de chamados (PA05)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Desenvolver a listagem e o detalhe dos chamados do solicitante, exibindo
+> status, prioridade, técnico responsável e informações de recusa ou
+> cancelamento, com acesso restrito aos próprios chamados.
+
+Resultado: aceito. Validei a listagem e o acompanhamento pelo detalhe.
+A tela reutiliza o componente de status e a consulta visible_to do backend.
+Os testes de integração cobrem os seis status, os links para o detalhe,
+os motivos de recusa e cancelamento e o retorno 404 quando outro
+solicitante tenta acessar o chamado pelo endereço.
