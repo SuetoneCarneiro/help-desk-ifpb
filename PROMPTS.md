@@ -280,3 +280,17 @@ campos e alertas da PA01 e mantém o preenchimento quando o serviço recusa
 o quarto chamado ativo. A view passou a validar também o POST vazio.
 Os testes de integração cobrem os erros visíveis dos três campos e a
 preservação dos dados após a recusa.
+
+## 2026-12-06 — Pedro Arthur de Holanda Nery — Atribuição e prioridade (PA09)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Desenvolver a interface para o coordenador escolher o técnico e a prioridade,
+> visualizar a carga de cada técnico e receber a mensagem de recusa quando
+> tentar atribuir uma sexta ordem ativa.
+
+Resultado: aceito. Validei a Recusa 1 no navegador. A tela exibiu a mensagem
+do serviço e preservou a prioridade escolhida. Ao selecionar outro técnico
+com capacidade disponível, a atribuição foi confirmada e o chamado saiu da
+fila de abertos. Os 12 testes de atribuição e a esteira local passaram.
