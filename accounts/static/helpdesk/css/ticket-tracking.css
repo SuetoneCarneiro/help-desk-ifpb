@@ -1,0 +1,73 @@
+.tracking-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.tracking-header h1 {
+  margin: 0;
+}
+
+.tracking-table,
+.tracking-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tracking-table th[scope="row"] {
+  background: var(--surface);
+}
+
+.tracking-table time,
+.tracking-table .status {
+  white-space: nowrap;
+}
+
+.tracking-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.tracking-detail {
+  margin-block: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+
+.tracking-facts {
+  display: grid;
+  grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+  gap: 0.75rem 1.25rem;
+  margin: 1.25rem 0 0;
+}
+
+.tracking-facts dt {
+  color: var(--muted);
+}
+
+.content .tracking-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.status[data-status="cancelado"] {
+  background: #edf0ee;
+  color: #425149;
+  box-shadow: inset 0 0 0 1px #b7c2bc;
+}
+
+@media (max-width: 40rem) {
+  .tracking-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+
+  .tracking-facts dt:not(:first-child) {
+    margin-top: 0.75rem;
+  }
+}
