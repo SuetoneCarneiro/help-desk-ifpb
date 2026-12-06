@@ -280,3 +280,18 @@ campos e alertas da PA01 e mantém o preenchimento quando o serviço recusa
 o quarto chamado ativo. A view passou a validar também o POST vazio.
 Os testes de integração cobrem os erros visíveis dos três campos e a
 preservação dos dados após a recusa.
+
+## 2026-12-06 — Pedro Arthur de Holanda Nery — Interface de cancelamento (PA06)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Aprimorar o modal de cancelamento de chamados da US3, preservando o POST
+> com CSRF e o motivo obrigatório. Exibir o resultado no detalhe e conferir
+> o status atualizado em Meus chamados.
+
+Resultado: aceito. Confirmei no navegador que fechar o modal preserva o
+status e que o campo de motivo exige preenchimento. Após confirmar, vi
+a data e o motivo no detalhe e o status Cancelado na listagem. A suíte
+passou com 291 testes e 100% de cobertura do Python medido. A atualização
+do filelock para 4.3.0 resolveu o alerta do pip-audit nesta branch.
