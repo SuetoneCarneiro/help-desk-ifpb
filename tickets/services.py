@@ -185,6 +185,11 @@ def refuse_ticket(*, user, ticket: Ticket, reason: str) -> Ticket:
     return ticket
 
 
+def default_productivity_period() -> tuple[date, date]:
+    end = timezone.localdate()
+    return end - timedelta(days=30), end
+
+
 def productivity_report(*, user, start: date, end: date) -> list[dict]:
     """US7: produtividade de cada técnico nas ordens concluídas no período.
 

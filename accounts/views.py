@@ -3,6 +3,7 @@ from django.db.models import Count, Q
 from django.shortcuts import render
 
 from tickets.models import Ticket
+from tickets.services import default_productivity_period, productivity_report
 
 
 @login_required
@@ -32,8 +33,22 @@ def home(request):
         )
 
     if request.user.is_coordenador:
-        context["overdue_count"] = (
-            Ticket.objects.visible_to(request.user).overdue().count()
+        tickets = Ticket.objects.visible_to(request.user)
+        context["coordinator_summary"] = tickets.aggregate(
+            total=Count("pk"),
+            opened=Count("pk", filter=Q(status=Ticket.Status.ABERTO)),
+            assigned=Count("pk", filter=Q(status=Ticket.Status.ATRIBUIDO)),
+            in_progress=Count("pk", filter=Q(status=Ticket.Status.EM_ANDAMENTO)),
+            completed=Count("pk", filter=Q(status=Ticket.Status.CONCLUIDO)),
+        )
+        context["overdue_count"] = tickets.overdue().count()
+        start, end = default_productivity_period()
+        rows = productivity_report(user=request.user, start=start, end=end)
+        context.update(
+            period_start=start,
+            period_end=end,
+            productivity=rows,
+            max_completed=max((row["completed"] for row in rows), default=0) or 1,
         )
 
     return render(request, "accounts/home.html", context)
