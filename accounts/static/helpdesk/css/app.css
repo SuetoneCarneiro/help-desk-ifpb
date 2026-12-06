@@ -216,3 +216,22 @@ p { margin: 0 0 1rem; }
   .sidebar-body { padding-bottom: 0.4rem; }
   .content { padding: 1.25rem 1rem; }
 }
+
+/* PA10: confirmação da recusa no detalhe do chamado. */
+.refusal-form {
+  margin-bottom: 0.75rem;
+}
+
+.refusal-form textarea:user-invalid {
+  border-color: #912f32;
+  outline: 2px solid #912f32;
+  outline-offset: 1px;
+}
+
+.content .refusal-form .refusal-submit {
+  background: #912f32;
+}
+
+.content .refusal-form .refusal-submit:hover {
+  background: #752427;
+}
