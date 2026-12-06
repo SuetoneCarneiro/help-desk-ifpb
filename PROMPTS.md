@@ -280,3 +280,16 @@ campos e alertas da PA01 e mantém o preenchimento quando o serviço recusa
 o quarto chamado ativo. A view passou a validar também o POST vazio.
 Os testes de integração cobrem os erros visíveis dos três campos e a
 preservação dos dados após a recusa.
+
+## 2026-12-06 — Pedro Arthur de Holanda Nery — Fila de chamados e filtros (PA08)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Desenvolver a tela da fila do coordenador com os chamados disponíveis,
+> filtros por equipamento, local e tempo de espera e acesso ao detalhe.
+
+Resultado: aceito. Conferi no navegador a fila inicial, a combinação dos
+filtros, a abertura do detalhe pelo número do chamado e o retorno à fila
+completa ao limpar os filtros. Os 11 testes da fila passaram, assim como
+a esteira local, incluindo auditoria de dependências e cobertura.
