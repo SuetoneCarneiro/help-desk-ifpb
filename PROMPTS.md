@@ -339,3 +339,12 @@ A tela reutiliza o componente de status e a consulta visible_to do backend.
 Os testes de integração cobrem os seis status, os links para o detalhe,
 os motivos de recusa e cancelamento e o retorno 404 quando outro
 solicitante tenta acessar o chamado pelo endereço.
+
+## 2026-12-07 — Pedro Arthur de Holanda Nery — início do atendimento (PA14)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Permitir que o técnico inicie uma ordem atribuída a ele, veja o novo status e o horário de início e receba uma mensagem quando a operação for recusada.
+
+Resultado: aceito. Validei o fluxo de início de atendimento. O teste da Recusa 2 confere que outro técnico recebe a página “Atendimento indisponível” com HTTP 404 e que a ordem permanece atribuída, sem horário de início.
