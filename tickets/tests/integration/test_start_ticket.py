@@ -57,6 +57,35 @@ class IniciarAtendimentoTests(TestCase):
         self.assertEqual(ticket.status, Status.EM_ANDAMENTO)
         self.assertIsNotNone(ticket.started_at)
 
+    def test_inicio_atualiza_a_linha_e_exibe_o_horario_gravado(self):
+        from django.utils import timezone
+
+        ticket = self.ordem()
+        orders = reverse("tickets:orders")
+        response = self.client.post(self.url(ticket), {"next": orders}, follow=True)
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.status, Status.EM_ANDAMENTO)
+        horario = timezone.localtime(ticket.started_at).strftime("%d/%m/%Y %H:%M")
+        self.assertContains(response, ticket.get_status_display())
+        self.assertContains(response, horario)
+        self.assertNotContains(response, self.url(ticket))
+        self.assertContains(self.client.get(self.detalhe(ticket)), horario)
+
+    def test_recusa_2_orienta_o_tecnico_sem_identificar_a_ordem(self):
+        ticket = self.ordem()
+        self.client.force_login(self.joao)
+        for pk in (ticket.pk, ticket.pk + 1000):
+            with self.subTest(pk=pk):
+                response = self.client.post(reverse("tickets:start", args=[pk]))
+                self.assertContains(
+                    response, "Atendimento indisponível", status_code=404
+                )
+                self.assertContains(
+                    response, reverse("tickets:orders"), status_code=404
+                )
+                self.assertNotContains(response, ticket.description, status_code=404)
+        self.assert_inalterada(ticket)
+
     def test_sem_next_ou_com_endereco_externo_volta_ao_detalhe(self):
         for dados in ({}, {"next": "https://exemplo.com/"}):
             with self.subTest(dados=dados):
