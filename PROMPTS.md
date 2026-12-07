@@ -339,3 +339,12 @@ A tela reutiliza o componente de status e a consulta visible_to do backend.
 Os testes de integração cobrem os seis status, os links para o detalhe,
 os motivos de recusa e cancelamento e o retorno 404 quando outro
 solicitante tenta acessar o chamado pelo endereço.
+
+## 2026-12-07 — Pedro Arthur de Holanda Nery — conclusão do atendimento (PA15)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Criar a interface para o técnico descrever a solução e concluir uma ordem em andamento, com orientação de pelo menos 20 caracteres, mensagem de recusa e confirmação da conclusão.
+
+Resultado: aceito. Testei a Recusa 3 no navegador. Com 19 caracteres, o sistema exibiu a recusa e preservou o texto. Ao acrescentar o 20º caractere e enviar novamente, recebi a confirmação. Conferi o status Concluído e a solução registrada no detalhe da ordem.
