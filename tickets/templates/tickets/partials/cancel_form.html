@@ -1,10 +1,15 @@
-{% comment %}
-  Corpo do modal de cancelamento (SU06). O PA06 ajusta textos e visual; o form
-  precisa continuar sendo POST para tickets:cancel, com csrf_token e o campo reason.
-{% endcomment %}
-<p>O chamado sai da fila e não pode ser reaberto. Se o problema voltar, abra um novo chamado.</p>
-<form method="post" action="{% url 'tickets:cancel' ticket.pk %}">
+<p>
+  Ao confirmar, o chamado <strong>#{{ ticket.pk }}</strong> sairá da fila de
+  atendimento. Se precisar de suporte novamente, será necessário abrir outro chamado.
+</p>
+
+<form class="ticket-cancel-form" method="post" action="{% url 'tickets:cancel' ticket.pk %}">
   {% csrf_token %}
+
+  <p class="ticket-cancel-hint">Informe por que o atendimento deixou de ser necessário.</p>
   {% include "components/field.html" with field=cancel_form.reason only %}
-  <button type="submit">Confirmar cancelamento</button>
+
+  <button class="button ticket-cancel-submit" type="submit">
+    Confirmar cancelamento
+  </button>
 </form>
