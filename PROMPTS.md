@@ -282,6 +282,9 @@ Os testes de integração cobrem os erros visíveis dos três campos e a
 preservação dos dados após a recusa.
 
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Fila de chamados e filtros (PA08)
+## 2026-12-06 — Pedro Arthur de Holanda Nery — Dashboard do coordenador de TI (PA07)
+## 2026-12-06 — Pedro Arthur de Holanda Nery — Interface de cancelamento (PA06)
+## 2026-12-06 — Pedro Arthur de Holanda Nery — Acompanhamento de chamados (PA05)
 
 Ferramenta: ChatGPT.
 
@@ -293,3 +296,29 @@ Resultado: aceito. Conferi no navegador a fila inicial, a combinação dos
 filtros, a abertura do detalhe pelo número do chamado e o retorno à fila
 completa ao limpar os filtros. Os 11 testes da fila passaram, assim como
 a esteira local, incluindo auditoria de dependências e cobertura.
+> Criar o painel exclusivo do coordenador com indicadores dos chamados,
+> atalhos para a fila e o relatório de produtividade e um gráfico por técnico.
+
+Resultado: aceito. Conferi no navegador os seis indicadores, o acesso à fila
+e a lista filtrada pelo indicador de atrasados. Comparei o gráfico de ordens
+concluídas por técnico com o relatório no mesmo período. Os três testes do
+dashboard passaram, incluindo a restrição de acesso por papel. A esteira
+local passou com filelock 4.3.0.
+> Aprimorar o modal de cancelamento de chamados da US3, preservando o POST
+> com CSRF e o motivo obrigatório. Exibir o resultado no detalhe e conferir
+> o status atualizado em Meus chamados.
+
+Resultado: aceito. Confirmei no navegador que fechar o modal preserva o
+status e que o campo de motivo exige preenchimento. Após confirmar, vi
+a data e o motivo no detalhe e o status Cancelado na listagem. A suíte
+passou com 291 testes e 100% de cobertura do Python medido. A atualização
+do filelock para 4.3.0 resolveu o alerta do pip-audit nesta branch.
+> Desenvolver a listagem e o detalhe dos chamados do solicitante, exibindo
+> status, prioridade, técnico responsável e informações de recusa ou
+> cancelamento, com acesso restrito aos próprios chamados.
+
+Resultado: aceito. Validei a listagem e o acompanhamento pelo detalhe.
+A tela reutiliza o componente de status e a consulta visible_to do backend.
+Os testes de integração cobrem os seis status, os links para o detalhe,
+os motivos de recusa e cancelamento e o retorno 404 quando outro
+solicitante tenta acessar o chamado pelo endereço.

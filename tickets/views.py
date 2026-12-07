@@ -1,5 +1,3 @@
-from datetime import timedelta
-
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
@@ -233,15 +231,13 @@ class ProductivityReportView(RoleRequiredMixin, TemplateView):
 
     allowed_roles = (User.Role.COORDENADOR,)
     template_name = "tickets/productivity_report.html"
-    DEFAULT_PERIOD_DAYS = 30
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         data = self.request.GET
         if not data:
-            today = timezone.localdate()
-            start = today - timedelta(days=self.DEFAULT_PERIOD_DAYS)
-            data = {"start": start.isoformat(), "end": today.isoformat()}
+            start, end = services.default_productivity_period()
+            data = {"start": start.isoformat(), "end": end.isoformat()}
         form = ProductivityReportForm(data)
         context["form"] = form
         if form.is_valid():  # o form já barra data inicial depois da final
