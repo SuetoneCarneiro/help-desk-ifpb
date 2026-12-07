@@ -281,6 +281,7 @@ o quarto chamado ativo. A view passou a validar também o POST vazio.
 Os testes de integração cobrem os erros visíveis dos três campos e a
 preservação dos dados após a recusa.
 
+## 2026-12-06 — Pedro Arthur de Holanda Nery — Interface de recusa de chamados (PA10)
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Atribuição e prioridade (PA09)
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Fila de chamados e filtros (PA08)
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Dashboard do coordenador de TI (PA07)
@@ -290,6 +291,13 @@ preservação dos dados após a recusa.
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+> Desenvolver a interface para o coordenador recusar chamados permitidos,
+> exigindo justificativa no modal e exibindo o resultado no detalhe.
+
+Resultado: aceito. Confirmei no navegador que fechar o modal preserva o
+status e que o campo vazio impede o envio. Com a justificativa preenchida,
+o detalhe mostrou a confirmação, o status Recusado, a data e o motivo.
+Também entrei como solicitante e conferi a justificativa no próprio chamado.
 > Desenvolver a interface para o coordenador escolher o técnico e a prioridade,
 > visualizar a carga de cada técnico e receber a mensagem de recusa quando
 > tentar atribuir uma sexta ordem ativa.
