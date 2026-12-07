@@ -233,5 +233,21 @@ p { margin: 0 0 1rem; }
 }
 
 .content .refusal-form .refusal-submit:hover {
+/* PA06: confirmação de cancelamento no detalhe do chamado. */
+.ticket-cancel-form {
+  margin-bottom: 0.75rem;
+}
+
+.ticket-cancel-hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.content .ticket-cancel-form .ticket-cancel-submit {
+  background: #912f32;
+  color: white;
+}
+
+.content .ticket-cancel-form .ticket-cancel-submit:hover {
   background: #752427;
 }

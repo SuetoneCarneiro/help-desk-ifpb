@@ -1,0 +1,25 @@
+.assignment {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+
+.assignment .card {
+  min-width: 0;
+}
+
+.assignment dl {
+  margin-bottom: 0;
+}
+
+.assignment-form.card {
+  align-items: stretch;
+}
+
+.assignment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
