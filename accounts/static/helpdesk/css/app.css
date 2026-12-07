@@ -233,6 +233,9 @@ p { margin: 0 0 1rem; }
 }
 
 .content .refusal-form .refusal-submit:hover {
+  background: #752427;
+}
+
 /* PA06: confirmação de cancelamento no detalhe do chamado. */
 .ticket-cancel-form {
   margin-bottom: 0.75rem;
@@ -250,4 +253,31 @@ p { margin: 0 0 1rem; }
 
 .content .ticket-cancel-form .ticket-cancel-submit:hover {
   background: #752427;
+}
+
+/* PA16 */
+.content .field, .content .card, .content select { min-width: 0; max-width: 100%; }
+.content form.card .field { width: 100%; }
+.content .table-scroll { width: 100%; }
+.status { line-height: 1.5; white-space: nowrap; }
+.status[data-status="cancelado"] { background: #e9e8ed; color: #423b50; }
+.empty-state {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.errorlist { font-weight: 600; }
+.submit-feedback { display: block; margin-block: 0.5rem; font-weight: 600; }
+form[aria-busy="true"] button[type="submit"] { cursor: progress; }
+
+@media (min-width: 48.01rem) and (max-width: 64rem) {
+  .app-shell { grid-template-columns: 13rem minmax(0, 1fr); }
+  .sidebar, .content { padding: 1rem; }
+}
+
+@media (max-width: 40rem) {
+  .content th, .content td { padding: 0.55rem; }
+  .content .button, .content button, .menu-toggle, .logout { min-height: 2.75rem; }
+  .modal-body { padding: 1rem; }
 }

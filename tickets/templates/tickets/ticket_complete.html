@@ -25,7 +25,7 @@
 
   <form method="post" action="{% url 'tickets:complete' ticket.pk %}">
     {% csrf_token %}
-    {{ form.non_field_errors }}
+    {% for error in form.non_field_errors %}{% include "components/alert.html" with text=error level="error" only %}{% endfor %}
     {% include "components/field.html" with field=form.resolution %}
     <button class="button" type="submit">Concluir atendimento</button>
   </form>

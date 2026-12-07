@@ -16,7 +16,7 @@
   <p>Ordens concluídas no período (pela data de conclusão), tempo médio do início à conclusão e percentual concluído dentro do prazo.</p>
 
   <form method="get" action="{% url 'tickets:productivity' %}" aria-label="Período do relatório">
-    {{ form.non_field_errors }}
+    {% for error in form.non_field_errors %}{% include "components/alert.html" with text=error level="error" only %}{% endfor %}
     {% include "components/field.html" with field=form.start %}
     {% include "components/field.html" with field=form.end %}
     <button class="button" type="submit">Gerar relatório</button>
@@ -42,7 +42,7 @@
       </table>
       </div>
     {% else %}
-      <p>Nenhum técnico cadastrado.</p>
+      <p class="empty-state">Nenhum técnico cadastrado.</p>
     {% endif %}
   {% endif %}
 {% endblock %}
