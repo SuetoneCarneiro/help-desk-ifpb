@@ -1,38 +1,57 @@
 {% extends "base.html" %}
-
-{% comment %}
-  Versão mínima do back-end (SU07). O PA09 troca HTML e CSS (ou leva para um modal)
-  mantendo o contrato: POST para tickets:assign com csrf_token, technician (id) e
-  priority (1 a 4). O rótulo de cada técnico já traz a carga ("3 de 5 ordens");
-  form.non_field_errors traz a recusa da regra (Recusa 1: limite de 5 ordens).
-{% endcomment %}
+{% load static %}
 
 {% block title %}Atribuir chamado #{{ ticket.pk }} — Help Desk IFPB{% endblock %}
 
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'helpdesk/css/ticket-assign.css' %}">
+{% endblock %}
+
 {% block content %}
-  <h1>Atribuir chamado #{{ ticket.pk }}</h1>
+  <header class="page-header">
+    <h1>Atribuir chamado #{{ ticket.pk }}</h1>
+    {% include "components/status.html" with ticket=ticket only %}
+  </header>
 
-  <dl>
-    <dt>Solicitante</dt>
-    <dd>{{ ticket.requester.get_full_name|default:ticket.requester.username }}</dd>
-    <dt>Local</dt>
-    <dd>{{ ticket.location }}</dd>
-    <dt>Tipo de equipamento</dt>
-    <dd>{{ ticket.category }}</dd>
-    <dt>Descrição do problema</dt>
-    <dd>{{ ticket.description|linebreaksbr }}</dd>
-    <dt>Aberto em</dt>
-    <dd>{{ ticket.created_at|date:"d/m/Y H:i" }} (há {{ ticket.created_at|timesince }})</dd>
-  </dl>
+  <div class="assignment">
+    <section class="card" aria-labelledby="request-title">
+      <h2 id="request-title">Solicitação</h2>
+      <dl>
+        <dt>Solicitante</dt>
+        <dd>{{ ticket.requester.get_full_name|default:ticket.requester.username }}</dd>
 
-  <form method="post" action="{% url 'tickets:assign' ticket.pk %}">
-    {% csrf_token %}
-    {{ form.non_field_errors }}
-    {% include "components/field.html" with field=form.technician %}
-    {% include "components/field.html" with field=form.priority %}
-    <p>O prazo é calculado pela prioridade: urgente 4 h, alta 24 h, média 72 h e baixa 120 h a partir da atribuição.</p>
-    <button class="button" type="submit">Atribuir</button>
-  </form>
+        <dt>Local</dt>
+        <dd>{{ ticket.location }}</dd>
 
-  <p><a href="{% url 'tickets:queue' %}">Voltar para a fila</a></p>
+        <dt>Tipo de equipamento</dt>
+        <dd>{{ ticket.category }}</dd>
+
+        <dt>Descrição do problema</dt>
+        <dd>{{ ticket.description|linebreaksbr }}</dd>
+
+        <dt>Aberto em</dt>
+        <dd>{{ ticket.created_at|date:"d/m/Y H:i" }} (há {{ ticket.created_at|timesince }})</dd>
+      </dl>
+    </section>
+
+    <form class="card assignment-form" method="post" action="{% url 'tickets:assign' ticket.pk %}">
+      {% csrf_token %}
+      <h2>Responsável e prioridade</h2>
+
+      {% for error in form.non_field_errors %}
+        {% include "components/alert.html" with text=error level="error" only %}
+      {% endfor %}
+
+      {% include "components/field.html" with field=form.technician only %}
+      {% include "components/field.html" with field=form.priority only %}
+
+      <p>Prazo a partir da atribuição: urgente, 4 h; alta, 24 h; média, 72 h; baixa, 120 h.</p>
+
+      <div class="assignment-actions">
+        <button class="button" type="submit">Confirmar atribuição</button>
+        <a href="{% url 'tickets:queue' %}">Voltar para a fila</a>
+      </div>
+    </form>
+  </div>
 {% endblock %}

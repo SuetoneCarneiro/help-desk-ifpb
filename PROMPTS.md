@@ -281,6 +281,7 @@ o quarto chamado ativo. A view passou a validar também o POST vazio.
 Os testes de integração cobrem os erros visíveis dos três campos e a
 preservação dos dados após a recusa.
 
+## 2026-12-06 — Pedro Arthur de Holanda Nery — Atribuição e prioridade (PA09)
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Fila de chamados e filtros (PA08)
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Dashboard do coordenador de TI (PA07)
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Interface de cancelamento (PA06)
@@ -289,6 +290,14 @@ preservação dos dados após a recusa.
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+> Desenvolver a interface para o coordenador escolher o técnico e a prioridade,
+> visualizar a carga de cada técnico e receber a mensagem de recusa quando
+> tentar atribuir uma sexta ordem ativa.
+
+Resultado: aceito. Validei a Recusa 1 no navegador. A tela exibiu a mensagem
+do serviço e preservou a prioridade escolhida. Ao selecionar outro técnico
+com capacidade disponível, a atribuição foi confirmada e o chamado saiu da
+fila de abertos. Os 12 testes de atribuição e a esteira local passaram.
 > Desenvolver a tela da fila do coordenador com os chamados disponíveis,
 > filtros por equipamento, local e tempo de espera e acesso ao detalhe.
 
