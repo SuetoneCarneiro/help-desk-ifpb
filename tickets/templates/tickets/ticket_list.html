@@ -1,51 +1,79 @@
 {% extends "base.html" %}
-
-{% comment %}
-  Versão mínima do back-end (SU05). O PA05 troca HTML e CSS mantendo o contrato:
-  ticket_list (a página atual), page_obj e is_paginated; em cada ticket, os campos
-  do model e get_status_display / get_priority_display.
-{% endcomment %}
+{% load static %}
 
 {% block title %}Meus chamados — Help Desk IFPB{% endblock %}
 
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'helpdesk/css/ticket-tracking.css' %}">
+{% endblock %}
+
 {% block content %}
-  <h1>Meus chamados</h1>
-  <p><a href="{% url 'tickets:create' %}">Abrir chamado</a></p>
+  <header class="page-header tracking-header">
+    <h1 id="tickets-title">Meus chamados</h1>
+    <a class="button" href="{% url 'tickets:create' %}">Abrir chamado</a>
+  </header>
 
   {% if ticket_list %}
-    <div class="table-scroll" role="region" aria-label="Meus chamados" tabindex="0">
-    <table>
-      <thead>
-        <tr>
-          <th>Nº</th><th>Local</th><th>Tipo de equipamento</th><th>Status</th>
-          <th>Prioridade</th><th>Técnico</th><th>Prazo</th><th>Aberto em</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for ticket in ticket_list %}
+    <div class="table-scroll tracking-table" role="region"
+         aria-labelledby="tickets-title" tabindex="0">
+      <table>
+        <thead>
           <tr>
-            <td><a href="{% url 'tickets:detail' ticket.pk %}">#{{ ticket.pk }}</a></td>
-            <td>{{ ticket.location }}</td>
-            <td>{{ ticket.category }}</td>
-            <td>{% include "components/status.html" with ticket=ticket only %}</td>
-            <td>{{ ticket.get_priority_display|default:"—" }}</td>
-            <td>{% if ticket.technician %}{{ ticket.technician.get_full_name|default:ticket.technician.username }}{% else %}—{% endif %}</td>
-            <td>{{ ticket.due_at|date:"d/m/Y H:i"|default:"—" }}</td>
-            <td>{{ ticket.created_at|date:"d/m/Y H:i" }}</td>
+            <th scope="col">Chamado</th>
+            <th scope="col">Local</th>
+            <th scope="col">Tipo de equipamento</th>
+            <th scope="col">Aberto em</th>
+            <th scope="col">Status</th>
+            <th scope="col">Prioridade</th>
+            <th scope="col">Técnico responsável</th>
+            <th scope="col">Prazo</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for ticket in ticket_list %}
+            <tr>
+              <th scope="row">
+                <a href="{% url 'tickets:detail' ticket.pk %}"
+                   aria-label="Ver chamado {{ ticket.pk }}">#{{ ticket.pk }}</a>
+              </th>
+              <td>{{ ticket.location }}</td>
+              <td>{{ ticket.category }}</td>
+              <td>
+                <time datetime="{{ ticket.created_at|date:'c' }}">
+                  {{ ticket.created_at|date:"d/m/Y H:i" }}
+                </time>
+              </td>
+              <td>{% include "components/status.html" with ticket=ticket only %}</td>
+              <td>{{ ticket.get_priority_display|default:"A definir" }}</td>
+              <td>
+                {% if ticket.technician %}
+                  {{ ticket.technician.get_full_name|default:ticket.technician.username }}
+                {% else %}
+                  Sem técnico
+                {% endif %}
+              </td>
+              <td>{{ ticket.due_at|date:"d/m/Y H:i"|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
 
     {% if is_paginated %}
-      <nav>
-        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
-        Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
-        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
+      <nav class="tracking-pagination" aria-label="Paginação dos chamados">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+        {% endif %}
+        <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}">Próxima</a>
+        {% endif %}
       </nav>
     {% endif %}
   {% else %}
-    <p>Você ainda não abriu nenhum chamado.</p>
+    <section class="card" aria-label="Lista vazia">
+      <p>Você ainda não abriu nenhum chamado.</p>
+    </section>
   {% endif %}
 {% endblock %}
