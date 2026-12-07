@@ -1,0 +1,41 @@
+<div class="dashboard-actions">
+  <a class="button" href="{% url 'tickets:queue' %}">Fila de chamados</a>
+  <a class="button button-secondary" href="{% url 'tickets:overview' %}">Todos os chamados</a>
+  <a class="button button-secondary" href="{% url 'tickets:productivity' %}">Relatório de produtividade</a>
+</div>
+
+<section aria-labelledby="campus-summary">
+  <h2 id="campus-summary">Chamados do campus</h2>
+  <dl class="dashboard-metrics">
+    <div><dt>Total de chamados</dt><dd>{{ coordinator_summary.total }}</dd></div>
+    <div><dt>Abertos</dt><dd>{{ coordinator_summary.opened }}</dd></div>
+    <div><dt>Atribuídos</dt><dd>{{ coordinator_summary.assigned }}</dd></div>
+    <div><dt>Em andamento</dt><dd>{{ coordinator_summary.in_progress }}</dd></div>
+    <div>
+      <dt>Atrasados</dt>
+      <dd>
+        <a href="{% url 'tickets:overview' %}?overdue=on"
+           aria-label="{{ overdue_count }} chamado{{ overdue_count|pluralize }} atrasado{{ overdue_count|pluralize }}">{{ overdue_count }}</a>
+      </dd>
+    </div>
+    <div><dt>Concluídos</dt><dd>{{ coordinator_summary.completed }}</dd></div>
+  </dl>
+</section>
+
+<section class="card coordinator-chart" aria-labelledby="team-completed">
+  <h2 id="team-completed">Ordens concluídas por técnico</h2>
+  <p>{{ period_start|date:"d/m/Y" }} a {{ period_end|date:"d/m/Y" }}</p>
+  {% if productivity %}
+    <ul>
+      {% for row in productivity %}
+        <li>
+          <span>{{ row.technician.get_full_name|default:row.technician.username }}</span>
+          <progress aria-hidden="true" value="{{ row.completed }}" max="{{ max_completed }}"></progress>
+          <strong>{{ row.completed }}</strong>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Nenhum técnico no período.</p>
+  {% endif %}
+</section>
