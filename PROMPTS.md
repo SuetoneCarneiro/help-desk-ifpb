@@ -281,12 +281,21 @@ o quarto chamado ativo. A view passou a validar também o POST vazio.
 Os testes de integração cobrem os erros visíveis dos três campos e a
 preservação dos dados após a recusa.
 
+## 2026-12-06 — Pedro Arthur de Holanda Nery — Dashboard do coordenador de TI (PA07)
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Interface de cancelamento (PA06)
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Acompanhamento de chamados (PA05)
 
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+> Criar o painel exclusivo do coordenador com indicadores dos chamados,
+> atalhos para a fila e o relatório de produtividade e um gráfico por técnico.
+
+Resultado: aceito. Conferi no navegador os seis indicadores, o acesso à fila
+e a lista filtrada pelo indicador de atrasados. Comparei o gráfico de ordens
+concluídas por técnico com o relatório no mesmo período. Os três testes do
+dashboard passaram, incluindo a restrição de acesso por papel. A esteira
+local passou com filelock 4.3.0.
 > Aprimorar o modal de cancelamento de chamados da US3, preservando o POST
 > com CSRF e o motivo obrigatório. Exibir o resultado no detalhe e conferir
 > o status atualizado em Meus chamados.
