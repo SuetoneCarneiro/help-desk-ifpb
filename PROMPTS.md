@@ -339,3 +339,12 @@ A tela reutiliza o componente de status e a consulta visible_to do backend.
 Os testes de integração cobrem os seis status, os links para o detalhe,
 os motivos de recusa e cancelamento e o retorno 404 quando outro
 solicitante tenta acessar o chamado pelo endereço.
+
+## 2026-12-07 — Pedro Arthur de Holanda Nery — dashboard do técnico (PA13)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Criar o painel do técnico com indicadores de ordens atribuídas, em andamento e concluídas. Exibir as próprias ordens pendentes com prioridade, prazo e acesso ao detalhe, seguindo a ordenação do backend.
+
+Resultado: aceito. Conferi os indicadores no navegador, comparei a sequência das pendências com a página Minhas ordens e validei o acesso ao detalhe. O teste de integração também verifica que ordens de outro técnico e ordens concluídas ficam fora da tabela de pendências.
