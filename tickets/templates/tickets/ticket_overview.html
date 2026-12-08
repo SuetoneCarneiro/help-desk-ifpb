@@ -22,7 +22,9 @@
   </header>
 
   <form class="overview-filters" method="get" action="{% url 'tickets:overview' %}" aria-label="Filtros da consulta">
-    {{ filter_form.non_field_errors }}
+    {% for error in filter_form.non_field_errors %}
+      {% include "components/alert.html" with text=error level="error" only %}
+    {% endfor %}
     <div class="overview-fields">
       {% include "components/field.html" with field=filter_form.status only %}
       {% include "components/field.html" with field=filter_form.technician only %}
@@ -99,6 +101,6 @@
       </nav>
     {% endif %}
   {% else %}
-    <p class="card">Nenhum chamado encontrado.</p>
+    <p class="card empty-state">Nenhum chamado encontrado.</p>
   {% endif %}
 {% endblock %}

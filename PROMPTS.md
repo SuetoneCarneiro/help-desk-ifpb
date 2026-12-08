@@ -340,8 +340,16 @@ Os testes de integração cobrem os seis status, os links para o detalhe,
 os motivos de recusa e cancelamento e o retorno 404 quando outro
 solicitante tenta acessar o chamado pelo endereço.
 
+## 2026-12-07 — Pedro Arthur de Holanda Nery — responsividade, feedback e acessibilidade (PA16)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Ajustar as telas para celular, tablet e desktop, padronizar mensagens e estados vazios, conferir os rótulos dos campos e evitar envios duplicados durante uma requisição.
+
+Resultado: aceito. Conferi o layout em diferentes larguras, a navegação por teclado e as mensagens dos formulários. Na conclusão do atendimento, o segundo envio foi bloqueado durante a requisição e consegui corrigir a descrição após a Recusa 3.
+
 ## 2026-12-07 — Pedro Arthur de Holanda Nery — conclusão do atendimento (PA15)
-## 2026-12-07 — Pedro Arthur de Holanda Nery — dashboard do técnico (PA13)
 
 Ferramenta: ChatGPT.
 
@@ -349,6 +357,12 @@ Prompt (resumo):
 > Criar a interface para o técnico descrever a solução e concluir uma ordem em andamento, com orientação de pelo menos 20 caracteres, mensagem de recusa e confirmação da conclusão.
 
 Resultado: aceito. Testei a Recusa 3 no navegador. Com 19 caracteres, o sistema exibiu a recusa e preservou o texto. Ao acrescentar o 20º caractere e enviar novamente, recebi a confirmação. Conferi o status Concluído e a solução registrada no detalhe da ordem.
+
+## 2026-12-07 — Pedro Arthur de Holanda Nery — dashboard do técnico (PA13)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
 > Criar o painel do técnico com indicadores de ordens atribuídas, em andamento e concluídas. Exibir as próprias ordens pendentes com prioridade, prazo e acesso ao detalhe, seguindo a ordenação do backend.
 
 Resultado: aceito. Conferi os indicadores no navegador, comparei a sequência das pendências com a página Minhas ordens e validei o acesso ao detalhe. O teste de integração também verifica que ordens de outro técnico e ordens concluídas ficam fora da tabela de pendências.

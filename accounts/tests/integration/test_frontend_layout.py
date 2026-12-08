@@ -36,3 +36,13 @@ class FrontendLayoutTests(TestCase):
                         self.assertContains(response, link)
                     else:
                         self.assertNotContains(response, link)
+
+    def test_abertura_invalida_liga_rotulos_e_erros_aos_campos(self):
+        user = User.objects.create_user(username="aluna", role=User.Role.SOLICITANTE)
+        self.client.force_login(user)
+        response = self.client.post(reverse("tickets:create"), {"description": " "})
+        for name in ("location", "category", "description"):
+            with self.subTest(field=name):
+                self.assertContains(response, f'for="id_{name}"')
+                self.assertContains(response, f'id="id_{name}_error"')
+                self.assertIn(f"id_{name}_error", str(response.context["form"][name]))
