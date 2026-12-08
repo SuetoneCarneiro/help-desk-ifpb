@@ -16,7 +16,12 @@
             <td>{{ ticket.category }}</td>
             <td>{{ ticket.get_priority_display }}</td>
             <td>{{ ticket.due_at|date:"d/m/Y H:i"|default:"—" }}</td>
-            <td>{% include "components/status.html" with ticket=ticket only %}</td>
+            <td>
+              {% include "components/status.html" with ticket=ticket only %}
+              {% if ticket.started_at %}
+                <small>Iniciado em <time datetime="{{ ticket.started_at|date:'c' }}">{{ ticket.started_at|date:"d/m/Y H:i" }}</time></small>
+              {% endif %}
+            </td>
             <td>
               {% if ticket.is_startable %}
                 {% include "tickets/partials/start_form.html" with ticket=ticket next=request.path %}
