@@ -341,6 +341,7 @@ os motivos de recusa e cancelamento e o retorno 404 quando outro
 solicitante tenta acessar o chamado pelo endereço.
 
 ## 2026-12-07 — Pedro Arthur de Holanda Nery — integração das telas com o backend (PA17)
+## 2026-12-07 — Pedro Arthur de Holanda Nery — responsividade, feedback e acessibilidade (PA16)
 
 Ferramenta: ChatGPT.
 
@@ -348,3 +349,56 @@ Prompt (resumo):
 > Validar a integração das telas Django com o backend, incluindo autenticação, operações sobre chamados, mensagens de validação e os fluxos dos três papéis.
 
 Resultado: aceito com ajustes na atribuição e na conclusão para exibir os erros de campos obrigatórios quando o POST chega vazio. Validei o fluxo de um chamado da abertura até o relatório. O teste usa três sessões independentes e envia os formulários com os tokens CSRF obtidos nas páginas.
+> Ajustar as telas para celular, tablet e desktop, padronizar mensagens e estados vazios, conferir os rótulos dos campos e evitar envios duplicados durante uma requisição.
+
+Resultado: aceito. Conferi o layout em diferentes larguras, a navegação por teclado e as mensagens dos formulários. Na conclusão do atendimento, o segundo envio foi bloqueado durante a requisição e consegui corrigir a descrição após a Recusa 3.
+
+## 2026-12-07 — Pedro Arthur de Holanda Nery — conclusão do atendimento (PA15)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Criar a interface para o técnico descrever a solução e concluir uma ordem em andamento, com orientação de pelo menos 20 caracteres, mensagem de recusa e confirmação da conclusão.
+
+Resultado: aceito. Testei a Recusa 3 no navegador. Com 19 caracteres, o sistema exibiu a recusa e preservou o texto. Ao acrescentar o 20º caractere e enviar novamente, recebi a confirmação. Conferi o status Concluído e a solução registrada no detalhe da ordem.
+
+## 2026-12-07 — Pedro Arthur de Holanda Nery — dashboard do técnico (PA13)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Criar o painel do técnico com indicadores de ordens atribuídas, em andamento e concluídas. Exibir as próprias ordens pendentes com prioridade, prazo e acesso ao detalhe, seguindo a ordenação do backend.
+
+Resultado: aceito. Conferi os indicadores no navegador, comparei a sequência das pendências com a página Minhas ordens e validei o acesso ao detalhe. O teste de integração também verifica que ordens de outro técnico e ordens concluídas ficam fora da tabela de pendências.
+
+## 2026-12-07 — Pedro Arthur de Holanda Nery — relatório de produtividade (PA12)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Criar a tela de produtividade do coordenador com filtros de data inicial e final, gráficos comparativos, tabela por técnico e mensagem quando não houver dados no período. Usar os indicadores calculados pelo backend.
+
+Resultado: aceito. Validei no navegador a seleção do período, a correspondência entre gráficos e tabela, a mensagem para período sem conclusões e o erro para datas invertidas.
+
+## 2026-12-07 — Pedro Arthur de Holanda Nery — Visão geral de chamados e atrasos (PA11)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Desenvolver a visão geral dos chamados do campus para o coordenador,
+> com responsáveis, prazos, destaque de atrasos e filtros por status e técnico.
+
+Resultado: aceito. Conferi os dados da tabela com o detalhe do chamado,
+o destaque dos prazos vencidos, a combinação dos filtros e a consulta
+por “Sem técnico”. O teste de integração verifica que a contagem de
+atrasados do campus permanece correta quando o filtro retorna um chamado
+ou nenhum resultado.
+
+## 2026-12-07 — Pedro Arthur de Holanda Nery — início do atendimento (PA14)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Permitir que o técnico inicie uma ordem atribuída a ele, veja o novo status e o horário de início e receba uma mensagem quando a operação for recusada.
+
+Resultado: aceito. Validei o fluxo de início de atendimento. O teste da Recusa 2 confere que outro técnico recebe a página “Atendimento indisponível” com HTTP 404 e que a ordem permanece atribuída, sem horário de início.

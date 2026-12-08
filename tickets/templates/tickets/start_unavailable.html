@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Atendimento indisponível — Help Desk IFPB{% endblock %}
+{% block content %}
+  <h1>Atendimento indisponível</h1>
+  <p>Escolha uma ordem atribuída a você para iniciar o atendimento.</p>
+  <a class="button" href="{% url 'tickets:orders' %}">Voltar para minhas ordens</a>
+{% endblock %}

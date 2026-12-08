@@ -1,34 +1,38 @@
 {% extends "base.html" %}
-
-{% comment %}
-  Versão mínima do back-end (SU13). O PA15 troca HTML e CSS mantendo o contrato:
-  POST para tickets:complete com csrf_token e o campo resolution;
-  form.non_field_errors traz a Recusa 3 (menos de 20 caracteres), e o campo
-  volta preenchido com o que foi digitado.
-{% endcomment %}
+{% load static %}
 
 {% block title %}Concluir ordem #{{ ticket.pk }} — Help Desk IFPB{% endblock %}
+{% block extra_head %}
+  {{ block.super }}
+  <script defer src="{% static 'helpdesk/js/ticket-complete.js' %}"></script>
+{% endblock %}
 
 {% block content %}
-  <h1>Concluir ordem #{{ ticket.pk }}</h1>
+  <header class="page-header">
+    <h1>Concluir ordem #{{ ticket.pk }}</h1>
+    {% include "components/status.html" with ticket=ticket only %}
+  </header>
 
-  <dl>
-    <dt>Local</dt>
-    <dd>{{ ticket.location }}</dd>
-    <dt>Equipamento</dt>
-    <dd>{{ ticket.category }}</dd>
-    <dt>Descrição do problema</dt>
-    <dd>{{ ticket.description|linebreaksbr }}</dd>
-    <dt>Atendimento iniciado em</dt>
-    <dd>{{ ticket.started_at|date:"d/m/Y H:i"|default:"—" }}</dd>
-  </dl>
+  <section class="card">
+    <h2>Problema registrado</h2>
+    <p>{{ ticket.location }} · {{ ticket.category }}</p>
+    <p>{{ ticket.description|linebreaksbr }}</p>
+    {% if ticket.started_at %}
+      <p>Atendimento iniciado em {{ ticket.started_at|date:"d/m/Y H:i" }}</p>
+    {% endif %}
+  </section>
 
-  <form method="post" action="{% url 'tickets:complete' ticket.pk %}">
+  <form class="card" method="post" action="{% url 'tickets:complete' ticket.pk %}"
+        data-resolution-min="{{ ticket.MIN_RESOLUTION_LENGTH }}">
     {% csrf_token %}
-    {{ form.non_field_errors }}
-    {% include "components/field.html" with field=form.resolution %}
+    <h2>Solução aplicada</h2>
+    <p>Descreva o que você fez e o resultado do atendimento.</p>
+    {% for error in form.non_field_errors %}
+      {% include "components/alert.html" with text=error level="error" only %}
+    {% endfor %}
+    {% include "components/field.html" with field=form.resolution only %}
+    <p id="resolution-feedback" class="helptext" role="status" hidden></p>
     <button class="button" type="submit">Concluir atendimento</button>
+    <a href="{% url 'tickets:detail' ticket.pk %}">Voltar para a ordem</a>
   </form>
-
-  <p><a href="{% url 'tickets:detail' ticket.pk %}">Voltar para a ordem</a></p>
 {% endblock %}

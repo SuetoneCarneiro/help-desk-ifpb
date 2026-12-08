@@ -15,7 +15,7 @@
   </header>
 
   <form class="queue-filters" method="get" action="{% url 'tickets:queue' %}" aria-label="Filtros da fila">
-    {{ filter_form.non_field_errors }}
+    {% for error in filter_form.non_field_errors %}{% include "components/alert.html" with text=error level="error" only %}{% endfor %}
     <div class="queue-fields">
       {% include "components/field.html" with field=filter_form.category only %}
       {% include "components/field.html" with field=filter_form.location only %}
@@ -84,7 +84,7 @@
     {% endif %}
   {% else %}
     <div class="card">
-      <p>Nenhum chamado aberto aguardando atribuição{% if request.GET.category or request.GET.location or request.GET.waiting %} com esses filtros{% endif %}.</p>
+      <p class="empty-state">Nenhum chamado aberto aguardando atribuição{% if request.GET.category or request.GET.location or request.GET.waiting %} com esses filtros{% endif %}.</p>
     </div>
   {% endif %}
 {% endblock %}

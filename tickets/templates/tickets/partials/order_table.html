@@ -1,0 +1,39 @@
+{% if order_list %}
+    <div class="table-scroll" role="region" aria-label="Minhas ordens" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Nº</th><th scope="col">Descrição</th><th scope="col">Local</th><th scope="col">Equipamento</th>
+          <th scope="col">Prioridade</th><th scope="col">Prazo</th><th scope="col">Status</th><th scope="col">Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ticket in order_list %}
+          <tr>
+            <td><a href="{% url 'tickets:detail' ticket.pk %}">#{{ ticket.pk }}</a></td>
+            <td>{{ ticket.description|truncatechars:80 }}</td>
+            <td>{{ ticket.location }}</td>
+            <td>{{ ticket.category }}</td>
+            <td>{{ ticket.get_priority_display }}</td>
+            <td>{{ ticket.due_at|date:"d/m/Y H:i"|default:"—" }}</td>
+            <td>
+              {% include "components/status.html" with ticket=ticket only %}
+              {% if ticket.started_at %}
+                <small>Iniciado em <time datetime="{{ ticket.started_at|date:'c' }}">{{ ticket.started_at|date:"d/m/Y H:i" }}</time></small>
+              {% endif %}
+            </td>
+            <td>
+              {% if ticket.is_startable %}
+                {% include "tickets/partials/start_form.html" with ticket=ticket next=request.path %}
+              {% elif ticket.is_completable %}
+                <a href="{% url 'tickets:complete' ticket.pk %}">Concluir</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% else %}
+    <p class="dashboard-empty empty-state">Você não tem ordens pendentes.</p>
+  {% endif %}
