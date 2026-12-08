@@ -279,7 +279,9 @@ def ticket_start(request, pk):
     **Recusa 2** pela tela: a ordem de outro técnico não está no ``visible_to``
     dele → 404 (não revela que ela existe). Outro papel → 403.
     """
-    ticket = get_object_or_404(Ticket.objects.visible_to(request.user), pk=pk)
+    ticket = Ticket.objects.visible_to(request.user).filter(pk=pk).first()
+    if ticket is None:
+        return render(request, "tickets/start_unavailable.html", status=404)
     try:
         services.start_ticket(user=request.user, ticket=ticket)
     except services.TicketRuleError as error:

@@ -1,48 +1,96 @@
 {% extends "base.html" %}
-{% load ticket_extras %}
-
-{% comment %}
-  Versão mínima do back-end (SU10). O PA12 troca HTML e CSS (e acrescenta os
-  gráficos) mantendo o contrato: form (GET com start e end, datas inclusive;
-  sem datas, últimos 30 dias); rows, uma por técnico, com technician, completed,
-  avg_service_time (timedelta ou None; o filtro duration formata) e
-  on_time_percent (inteiro ou None). Sem rows quando o form é inválido.
-{% endcomment %}
+{% load static ticket_extras %}
 
 {% block title %}Produtividade — Help Desk IFPB{% endblock %}
 
-{% block content %}
-  <h1>Produtividade por técnico</h1>
-  <p>Ordens concluídas no período (pela data de conclusão), tempo médio do início à conclusão e percentual concluído dentro do prazo.</p>
+{% block extra_head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'helpdesk/css/coordinator-dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'helpdesk/css/productivity-report.css' %}">
+{% endblock %}
 
-  <form method="get" action="{% url 'tickets:productivity' %}" aria-label="Período do relatório">
-    {{ form.non_field_errors }}
-    {% include "components/field.html" with field=form.start %}
-    {% include "components/field.html" with field=form.end %}
+{% block content %}
+  <header class="page-header">
+    <h1>Produtividade por técnico</h1>
+    <p>O período considera a data de conclusão da ordem, incluindo os dois dias selecionados.</p>
+  </header>
+
+  <form class="report-period" method="get" action="{% url 'tickets:productivity' %}" aria-label="Período do relatório">
+    {% for error in form.non_field_errors %}
+      {% include "components/alert.html" with text=error level="error" only %}
+    {% endfor %}
+
+    <div class="report-dates">
+      {% include "components/field.html" with field=form.start only %}
+      {% include "components/field.html" with field=form.end only %}
+    </div>
+
     <button class="button" type="submit">Gerar relatório</button>
   </form>
 
   {% if rows is not None %}
-    {% if rows %}
-      <div class="table-scroll" role="region" aria-label="Produtividade por técnico" tabindex="0">
-      <table>
-        <thead>
-          <tr><th>Técnico</th><th>Ordens concluídas</th><th>Tempo médio de atendimento</th><th>No prazo</th></tr>
-        </thead>
-        <tbody>
-          {% for row in rows %}
-            <tr>
-              <td>{{ row.technician.get_full_name|default:row.technician.username }}</td>
-              <td>{{ row.completed }}</td>
-              <td>{{ row.avg_service_time|duration }}</td>
-              <td>{% if row.on_time_percent is None %}—{% else %}{{ row.on_time_percent }}%{% endif %}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <h2>Resultados de {{ form.cleaned_data.start|date:"d/m/Y" }} a {{ form.cleaned_data.end|date:"d/m/Y" }}</h2>
+
+    {% if rows.0.completed %}
+      <div class="report-charts">
+        <figure class="card coordinator-chart">
+          <figcaption>Ordens concluídas</figcaption>
+          <ul>
+            {% for row in rows %}
+              <li>
+                <span>{{ row.technician.get_full_name|default:row.technician.username }}</span>
+                <progress aria-hidden="true" max="{{ rows.0.completed }}" value="{{ row.completed }}"></progress>
+                <strong>{{ row.completed }}</strong>
+              </li>
+            {% endfor %}
+          </ul>
+        </figure>
+
+        <figure class="card coordinator-chart">
+          <figcaption>Conclusões dentro do prazo</figcaption>
+          <ul>
+            {% for row in rows %}
+              <li>
+                <span>{{ row.technician.get_full_name|default:row.technician.username }}</span>
+                {% if row.on_time_percent is not None %}
+                  <progress aria-hidden="true" max="100" value="{{ row.on_time_percent }}"></progress>
+                  <strong>{{ row.on_time_percent }}%</strong>
+                {% else %}
+                  <span class="report-no-rate">Sem conclusões</span>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </figure>
       </div>
     {% else %}
-      <p>Nenhum técnico cadastrado.</p>
+      <p class="card" role="status">Nenhuma ordem foi concluída no período selecionado.</p>
+    {% endif %}
+
+    {% if rows %}
+      <div class="table-scroll" role="region" aria-label="Indicadores por técnico" tabindex="0">
+        <table>
+          <caption>Detalhamento por técnico</caption>
+          <thead>
+            <tr>
+              <th scope="col">Técnico</th>
+              <th scope="col">Ordens concluídas</th>
+              <th scope="col">Tempo médio de atendimento</th>
+              <th scope="col">Dentro do prazo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <th scope="row">{{ row.technician.get_full_name|default:row.technician.username }}</th>
+                <td>{{ row.completed }}</td>
+                <td>{{ row.avg_service_time|duration }}</td>
+                <td>{% if row.on_time_percent is None %}—{% else %}{{ row.on_time_percent }}%{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     {% endif %}
   {% endif %}
 {% endblock %}
