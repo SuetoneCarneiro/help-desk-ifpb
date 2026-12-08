@@ -433,3 +433,14 @@ Prompt:
 
 Resultado: aceito com ajustes — preenchi os nomes completos e o link da proposta; Docker conferido num banco vazio (seed automático, login dos três papéis, 309 testes no container).
 README reorganizado para o professor: objetivo, link da proposta, integrantes, escopo com as dez histórias e as cinco da apresentação, tecnologias, estrutura do projeto, execução com e sem Docker, contas de teste, token (não se aplica, sem API), roteiro novo da US7, tabela das três recusas com o serviço, a política, a constante e os testes de cada uma, testes e cobertura com e sem Docker (100%, 309 testes). Guia de configuração do time movido sem alterações para `docs/contribuindo.md`. Comandos com uv conferidos num clone novo.
+
+## 2026-12-08 — Pedro Lucas — validação final da infraestrutura e preparação para entrega (PL21)
+
+Ferramenta: Cursor.
+
+Prompt:
+
+> Valide os critérios de aceite dessa task implementados no projeto: [Task] PL21 — Validação final da infraestrutura e preparação para entrega (US1–US10) [...] Clonar o repositório em uma pasta nova. Garantir que não existem imagens Docker previamente necessárias. Executar docker compose up. [...] Testar login dos três papéis. Executar a suíte de testes [...] com --shuffle. Conferir a cobertura superior a 95%. Executar o pre-commit. Conferir o pipeline no GitHub. Conferir os commits assinados. Conferir a documentação. [Decisão: pode remover o container, o volume e as imagens do Help Desk para subir do zero.]
+
+Resultado: aceito com ajustes — um item do roteiro de aceite (colunas da US6) falhou porque o roteiro estava desatualizado em relação à tela da PA11; corrigi a conferência e os 35 itens passaram.
+Clone novo do GitHub, Docker sem container, volume nem imagem do projeto, build sem cache: migrations e seed automáticos, login dos três papéis, roteiro de aceite com 35 de 35 itens no container. 309 testes em ordem normal, `--shuffle` e `--reverse`, cobertura de 100%, pre-commit passando, pipeline verde e 136 de 136 commits da `main` com assinatura Verified. Registro em `docs/validacao-pl21-entrega.md`.
