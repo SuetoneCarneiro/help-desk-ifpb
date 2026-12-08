@@ -428,7 +428,6 @@ Resultado: aceito. Validei o fluxo de início de atendimento. O teste da Recusa 
 Ferramenta: Cursor.
 
 Prompt:
-
 > [Task] PL18 — Documentação técnica do projeto (US1–US10) [...] Criar o README.md com todas as informações necessárias para que o professor consiga instalar, executar, testar e validar o sistema. [...] nome e objetivo, integrantes, tecnologias, estrutura, docker compose up, portas, dados iniciais, testes, cobertura, contas de teste dos três papéis, token (se houver API), as três recusas e onde estão implementadas, validação das mensagens de commit no pipeline, percentual de cobertura, link da proposta, histórias não implementadas, as cinco histórias da apresentação. [Decisões: README voltado ao professor, com o guia do time em `docs/contribuindo.md`; histórias da apresentação: US1, US4, US7, US9 e US10.]
 
 Resultado: aceito com ajustes — preenchi os nomes completos e o link da proposta; Docker conferido num banco vazio (seed automático, login dos três papéis, 309 testes no container).
@@ -439,8 +438,17 @@ README reorganizado para o professor: objetivo, link da proposta, integrantes, e
 Ferramenta: Cursor.
 
 Prompt:
-
 > Valide os critérios de aceite dessa task implementados no projeto: [Task] PL21 — Validação final da infraestrutura e preparação para entrega (US1–US10) [...] Clonar o repositório em uma pasta nova. Garantir que não existem imagens Docker previamente necessárias. Executar docker compose up. [...] Testar login dos três papéis. Executar a suíte de testes [...] com --shuffle. Conferir a cobertura superior a 95%. Executar o pre-commit. Conferir o pipeline no GitHub. Conferir os commits assinados. Conferir a documentação. [Decisão: pode remover o container, o volume e as imagens do Help Desk para subir do zero.]
 
 Resultado: aceito com ajustes — um item do roteiro de aceite (colunas da US6) falhou porque o roteiro estava desatualizado em relação à tela da PA11; corrigi a conferência e os 35 itens passaram.
 Clone novo do GitHub, Docker sem container, volume nem imagem do projeto, build sem cache: migrations e seed automáticos, login dos três papéis, roteiro de aceite com 35 de 35 itens no container. 309 testes em ordem normal, `--shuffle` e `--reverse`, cobertura de 100%, pre-commit passando, pipeline verde e 136 de 136 commits da `main` com assinatura Verified. Registro em `docs/validacao-pl21-entrega.md`.
+
+## 2026-12-08 — Pedro Lucas — integração completa dos módulos (TEAM01)
+
+Ferramenta: Cursor.
+
+Prompt:
+> Só como refinamento, caso precise implementar alguma coisa, analise a seguinte task e faça a validação/implementação: [Task] TEAM01 — Integração completa dos módulos (US1–US10) [...] Integrar as telas aos endpoints. Verificar o fluxo de autenticação. Validar as permissões dos três papéis. Conferir os fluxos de abertura e atendimento. Validar as três recusas oficiais. Corrigir problemas encontrados. Criar Pull Requests. Realizar revisão de código entre os integrantes.
+
+Resultado: aceito como veio — nenhuma correção de código; a PA17 e a suíte já cobriam a integração de ponta a ponta.
+Nenhuma alteração de código: a PA17 (PR #39) e a suíte já cobriam a integração. Conferidos o fluxo com três sessões e CSRF (`test_integracao_telas`), o fluxo US1→US4→US9→US10→US7 (`test_fluxo_completo`), a matriz de autorização (PL15), os roteiros do seed e os painéis com dados reais. Registro em `docs/revisao-team01-integracao.md`.
