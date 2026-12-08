@@ -271,6 +271,7 @@ Roteiro de aceite num banco novo com o `seed`, entrando pela tela com as contas 
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+
 > Criar a tela de abertura com local, tipo de equipamento e descrição,
 > identificar o solicitante pela sessão e exibir a confirmação ou a recusa
 > por limite de três chamados ativos.
@@ -282,15 +283,21 @@ Os testes de integração cobrem os erros visíveis dos três campos e a
 preservação dos dados após a recusa.
 
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Interface de recusa de chamados (PA10)
+
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Atribuição e prioridade (PA09)
+
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Fila de chamados e filtros (PA08)
+
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Dashboard do coordenador de TI (PA07)
+
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Interface de cancelamento (PA06)
+
 ## 2026-12-06 — Pedro Arthur de Holanda Nery — Acompanhamento de chamados (PA05)
 
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+
 > Desenvolver a interface para o coordenador recusar chamados permitidos,
 > exigindo justificativa no modal e exibindo o resultado no detalhe.
 
@@ -298,6 +305,7 @@ Resultado: aceito. Confirmei no navegador que fechar o modal preserva o
 status e que o campo vazio impede o envio. Com a justificativa preenchida,
 o detalhe mostrou a confirmação, o status Recusado, a data e o motivo.
 Também entrei como solicitante e conferi a justificativa no próprio chamado.
+
 > Desenvolver a interface para o coordenador escolher o técnico e a prioridade,
 > visualizar a carga de cada técnico e receber a mensagem de recusa quando
 > tentar atribuir uma sexta ordem ativa.
@@ -306,6 +314,7 @@ Resultado: aceito. Validei a Recusa 1 no navegador. A tela exibiu a mensagem
 do serviço e preservou a prioridade escolhida. Ao selecionar outro técnico
 com capacidade disponível, a atribuição foi confirmada e o chamado saiu da
 fila de abertos. Os 12 testes de atribuição e a esteira local passaram.
+
 > Desenvolver a tela da fila do coordenador com os chamados disponíveis,
 > filtros por equipamento, local e tempo de espera e acesso ao detalhe.
 
@@ -313,6 +322,7 @@ Resultado: aceito. Conferi no navegador a fila inicial, a combinação dos
 filtros, a abertura do detalhe pelo número do chamado e o retorno à fila
 completa ao limpar os filtros. Os 11 testes da fila passaram, assim como
 a esteira local, incluindo auditoria de dependências e cobertura.
+
 > Criar o painel exclusivo do coordenador com indicadores dos chamados,
 > atalhos para a fila e o relatório de produtividade e um gráfico por técnico.
 
@@ -321,6 +331,7 @@ e a lista filtrada pelo indicador de atrasados. Comparei o gráfico de ordens
 concluídas por técnico com o relatório no mesmo período. Os três testes do
 dashboard passaram, incluindo a restrição de acesso por papel. A esteira
 local passou com filelock 4.3.0.
+
 > Aprimorar o modal de cancelamento de chamados da US3, preservando o POST
 > com CSRF e o motivo obrigatório. Exibir o resultado no detalhe e conferir
 > o status atualizado em Meus chamados.
@@ -330,6 +341,7 @@ status e que o campo de motivo exige preenchimento. Após confirmar, vi
 a data e o motivo no detalhe e o status Cancelado na listagem. A suíte
 passou com 291 testes e 100% de cobertura do Python medido. A atualização
 do filelock para 4.3.0 resolveu o alerta do pip-audit nesta branch.
+
 > Desenvolver a listagem e o detalhe dos chamados do solicitante, exibindo
 > status, prioridade, técnico responsável e informações de recusa ou
 > cancelamento, com acesso restrito aos próprios chamados.
@@ -341,14 +353,17 @@ os motivos de recusa e cancelamento e o retorno 404 quando outro
 solicitante tenta acessar o chamado pelo endereço.
 
 ## 2026-12-07 — Pedro Arthur de Holanda Nery — integração das telas com o backend (PA17)
+
 ## 2026-12-07 — Pedro Arthur de Holanda Nery — responsividade, feedback e acessibilidade (PA16)
 
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+
 > Validar a integração das telas Django com o backend, incluindo autenticação, operações sobre chamados, mensagens de validação e os fluxos dos três papéis.
 
 Resultado: aceito com ajustes na atribuição e na conclusão para exibir os erros de campos obrigatórios quando o POST chega vazio. Validei o fluxo de um chamado da abertura até o relatório. O teste usa três sessões independentes e envia os formulários com os tokens CSRF obtidos nas páginas.
+
 > Ajustar as telas para celular, tablet e desktop, padronizar mensagens e estados vazios, conferir os rótulos dos campos e evitar envios duplicados durante uma requisição.
 
 Resultado: aceito. Conferi o layout em diferentes larguras, a navegação por teclado e as mensagens dos formulários. Na conclusão do atendimento, o segundo envio foi bloqueado durante a requisição e consegui corrigir a descrição após a Recusa 3.
@@ -358,6 +373,7 @@ Resultado: aceito. Conferi o layout em diferentes larguras, a navegação por te
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+
 > Criar a interface para o técnico descrever a solução e concluir uma ordem em andamento, com orientação de pelo menos 20 caracteres, mensagem de recusa e confirmação da conclusão.
 
 Resultado: aceito. Testei a Recusa 3 no navegador. Com 19 caracteres, o sistema exibiu a recusa e preservou o texto. Ao acrescentar o 20º caractere e enviar novamente, recebi a confirmação. Conferi o status Concluído e a solução registrada no detalhe da ordem.
@@ -367,6 +383,7 @@ Resultado: aceito. Testei a Recusa 3 no navegador. Com 19 caracteres, o sistema 
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+
 > Criar o painel do técnico com indicadores de ordens atribuídas, em andamento e concluídas. Exibir as próprias ordens pendentes com prioridade, prazo e acesso ao detalhe, seguindo a ordenação do backend.
 
 Resultado: aceito. Conferi os indicadores no navegador, comparei a sequência das pendências com a página Minhas ordens e validei o acesso ao detalhe. O teste de integração também verifica que ordens de outro técnico e ordens concluídas ficam fora da tabela de pendências.
@@ -376,6 +393,7 @@ Resultado: aceito. Conferi os indicadores no navegador, comparei a sequência da
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+
 > Criar a tela de produtividade do coordenador com filtros de data inicial e final, gráficos comparativos, tabela por técnico e mensagem quando não houver dados no período. Usar os indicadores calculados pelo backend.
 
 Resultado: aceito. Validei no navegador a seleção do período, a correspondência entre gráficos e tabela, a mensagem para período sem conclusões e o erro para datas invertidas.
@@ -385,6 +403,7 @@ Resultado: aceito. Validei no navegador a seleção do período, a correspondên
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+
 > Desenvolver a visão geral dos chamados do campus para o coordenador,
 > com responsáveis, prazos, destaque de atrasos e filtros por status e técnico.
 
@@ -399,6 +418,18 @@ ou nenhum resultado.
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+
 > Permitir que o técnico inicie uma ordem atribuída a ele, veja o novo status e o horário de início e receba uma mensagem quando a operação for recusada.
 
 Resultado: aceito. Validei o fluxo de início de atendimento. O teste da Recusa 2 confere que outro técnico recebe a página “Atendimento indisponível” com HTTP 404 e que a ordem permanece atribuída, sem horário de início.
+
+## 2026-12-08 — Pedro Lucas — documentação técnica do projeto (PL18)
+
+Ferramenta: Cursor.
+
+Prompt:
+
+> [Task] PL18 — Documentação técnica do projeto (US1–US10) [...] Criar o README.md com todas as informações necessárias para que o professor consiga instalar, executar, testar e validar o sistema. [...] nome e objetivo, integrantes, tecnologias, estrutura, docker compose up, portas, dados iniciais, testes, cobertura, contas de teste dos três papéis, token (se houver API), as três recusas e onde estão implementadas, validação das mensagens de commit no pipeline, percentual de cobertura, link da proposta, histórias não implementadas, as cinco histórias da apresentação. [Decisões: README voltado ao professor, com o guia do time em `docs/contribuindo.md`; histórias da apresentação: US1, US4, US7, US9 e US10.]
+
+Resultado: aceito com ajustes — preenchi os nomes completos e o link da proposta; Docker conferido num banco vazio (seed automático, login dos três papéis, 309 testes no container).
+README reorganizado para o professor: objetivo, link da proposta, integrantes, escopo com as dez histórias e as cinco da apresentação, tecnologias, estrutura do projeto, execução com e sem Docker, contas de teste, token (não se aplica, sem API), roteiro novo da US7, tabela das três recusas com o serviço, a política, a constante e os testes de cada uma, testes e cobertura com e sem Docker (100%, 309 testes). Guia de configuração do time movido sem alterações para `docs/contribuindo.md`. Comandos com uv conferidos num clone novo.
