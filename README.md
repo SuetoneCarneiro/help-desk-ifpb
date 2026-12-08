@@ -1,30 +1,82 @@
-# help-desk-ifpb
-Sistema de Help Desk para o IFPB - Campus João Pessoa
+# Help Desk IFPB
 
-## Estado final do escopo
+Sistema de chamados de TI para o IFPB, Campus João Pessoa.
 
-As dez histórias de usuário estão implementadas e foram revisadas pelo time (TEAM02). Nenhuma ficou pendente. Detalhes da revisão, critério por critério, em [`docs/revisao-team02-historias.md`](docs/revisao-team02-historias.md).
+Alunos e professores abrem chamados quando um equipamento do campus apresenta problema (computador, projetor, impressora, rede). O coordenador de TI organiza a fila, define a prioridade e atribui cada chamado a um técnico, que o recebe como ordem de serviço, inicia o atendimento e o conclui descrevendo o que foi feito. O sistema controla o prazo de cada ordem, a carga de cada técnico e a produtividade da equipe.
 
-| História | Papel | Onde fica |
-| --- | --- | --- |
-| US1 abrir chamado | Solicitante | Novo chamado (`/chamados/novo/`) |
-| US2 acompanhar os próprios chamados | Solicitante | Meus chamados (`/chamados/`) e detalhe |
-| US3 cancelar chamado | Solicitante | Detalhe do chamado |
-| US4 fila e atribuição, com a **Recusa 1** | Coordenador | Fila (`/fila/`) |
-| US5 recusar chamado | Coordenador | Detalhe do chamado |
-| US6 visão geral e atrasados | Coordenador | Todos os chamados (`/chamados/todos/`) |
-| US7 produtividade por técnico | Coordenador | Relatório (`/relatorios/produtividade/`) |
-| US8 ordens do técnico | Técnico | Minhas ordens (`/ordens/`) |
-| US9 iniciar atendimento, com a **Recusa 2** | Técnico | Detalhe da ordem |
-| US10 concluir atendimento, com a **Recusa 3** | Técnico | Concluir ordem |
+Trabalho final da disciplina de Desenvolvimento Rápido de Aplicações (RAD), com apresentação em 09/12/2026.
 
-As três recusas oficiais:
+- **Proposta aprovada:** [documento no Google Docs](https://docs.google.com/document/d/1MrsUvenCWt186NOjOLSFkEvZ1dTMOcXUTYIpMblInHs/edit?usp=sharing)
+- **Quadro de tarefas:** [Trello](https://trello.com/b/BTALfjm8/projeto-rad-ifdesk). Cards `SU*` são do back-end, `PA*` do front-end, `PL*` de infraestrutura e testes, e `TEAM*` do time.
 
-- **Recusa 1:** o coordenador não atribui um chamado a um técnico que já tem 5 ordens pendentes.
-- **Recusa 2:** só o técnico designado inicia o atendimento; para os outros, a ordem não aparece (404).
-- **Recusa 3:** a conclusão exige uma descrição do serviço com pelo menos 20 caracteres.
+## Integrantes
 
-Cada papel só acessa as próprias telas: no papel errado, a resposta é 403; um chamado ou uma ordem que o usuário não pode ver responde 404; sem login, o sistema leva para a tela de entrada. Fora do escopo: o projeto não tem API, e o front-end é feito em templates Django.
+| Nome                             | GitHub                                                 | Responsabilidade                                                  |
+| -------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| Suetone Carneiro de Andrade Neto | [@SuetoneCarneiro](https://github.com/SuetoneCarneiro) | Back-end (regras de negócio, modelos, serviços)                   |
+| Pedro Arthur de Holanda Nery     | [@Pedr04rthur](https://github.com/Pedr04rthur)         | Front-end (telas, usabilidade, acessibilidade)                    |
+| Pedro Lucas Silva Batista        | [@pedrolucasi](https://github.com/pedrolucasi)         | Infraestrutura e testes (Docker, pipeline, dados iniciais, suíte) |
+
+## Escopo
+
+As dez histórias de usuário estão implementadas e foram revisadas pelo time (TEAM02). **Nenhuma história ficou sem implementar.** A revisão, critério por critério, está em [`docs/revisao-team02-historias.md`](docs/revisao-team02-historias.md).
+
+| História                                      | Papel       | Onde fica                                | Na apresentação |
+| --------------------------------------------- | ----------- | ---------------------------------------- | --------------- |
+| US1 abrir chamado                             | Solicitante | Novo chamado (`/chamados/novo/`)         | ✅              |
+| US2 acompanhar os próprios chamados           | Solicitante | Meus chamados (`/chamados/`) e detalhe   |                 |
+| US3 cancelar chamado                          | Solicitante | Detalhe do chamado                       |                 |
+| US4 fila e atribuição, com a **Recusa 1**     | Coordenador | Fila (`/fila/`)                          | ✅              |
+| US5 recusar chamado                           | Coordenador | Detalhe do chamado                       |                 |
+| US6 visão geral e atrasados                   | Coordenador | Todos os chamados (`/chamados/todos/`)   |                 |
+| US7 produtividade por técnico                 | Coordenador | Relatório (`/relatorios/produtividade/`) | ✅              |
+| US8 ordens do técnico                         | Técnico     | Minhas ordens (`/ordens/`)               |                 |
+| US9 iniciar atendimento, com a **Recusa 2**   | Técnico     | Detalhe da ordem                         | ✅              |
+| US10 concluir atendimento, com a **Recusa 3** | Técnico     | Concluir ordem                           | ✅              |
+
+**As cinco histórias da apresentação são US1, US4, US7, US9 e US10.** Elas passam pelos três papéis e pelas três recusas oficiais. Os roteiros para demonstrá-las estão em [Roteiros de demonstração](#roteiros-de-demonstração).
+
+Cada papel só acessa as próprias telas. No papel errado, a resposta é 403; um chamado ou uma ordem que o usuário não pode ver responde 404, para não revelar que existe; sem login, o sistema leva para a tela de entrada.
+
+## Tecnologias
+
+| Para quê                | Tecnologia                                                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Linguagem e framework   | Python 3.13 e Django 5.2                                                                                              |
+| Telas                   | Templates do Django, com CSS e JavaScript próprios (sem framework de front-end)                                       |
+| Banco de dados          | SQLite                                                                                                                |
+| Dependências e ambiente | [uv](https://docs.astral.sh/uv/) (`pyproject.toml` e `uv.lock`)                                                       |
+| Execução                | Docker e Docker Compose                                                                                               |
+| Testes e cobertura      | Runner de testes do Django (`unittest`) e coverage.py                                                                 |
+| Qualidade               | pre-commit com ruff (lint e formatação), pip-audit (vulnerabilidades) e conventional-pre-commit (mensagens de commit) |
+| Integração contínua     | GitHub Actions                                                                                                        |
+
+## Estrutura do projeto
+
+```
+help-desk-ifpb/
+├── config/                 configurações do Django, URLs raiz e runner de testes
+├── accounts/               usuário com papel (solicitante, coordenador, técnico), login e painel inicial
+│   ├── permissions.py      exigência de papel nas views (403)
+│   ├── static/helpdesk/    CSS e JavaScript das telas
+│   └── tests/              unit/ e integration/
+├── tickets/                chamados, locais e tipos de equipamento
+│   ├── models.py           modelo Ticket, status, prazos e limites
+│   ├── policies.py         quem pode fazer cada ação
+│   ├── services.py         regras de negócio e transições de status, incluindo as três recusas
+│   ├── forms.py, views.py, urls.py, templates/
+│   ├── seed.py             dados iniciais de validação (comando `manage.py seed`)
+│   └── tests/              unit/, integration/ e factories.py
+├── templates/              layout base, componentes e página 403
+├── docs/                   modelagem do banco, planos de cada card e revisão das histórias
+├── .github/workflows/      pipeline (ci.yml)
+├── Dockerfile, docker-compose.yml
+├── pyproject.toml, uv.lock
+├── PROMPTS.md              registro do uso de IA
+└── CLAUDE.md               instruções do projeto para o assistente de IA
+```
+
+As regras de negócio ficam em `tickets/services.py`, e não nas views: cada serviço confere primeiro quem pode (`policies.py`, recusa com 403), depois a regra (recusa com mensagem na tela) e só então grava.
 
 ## Como rodar com Docker
 
@@ -34,13 +86,27 @@ Pré-requisito: [Docker](https://docs.docker.com/get-docker/) com o Docker Compo
 docker compose up --build
 ```
 
-| Serviço | Container | Porta | Endereço |
-| --- | --- | --- | --- |
-| Django | `helpdesk-ifpb-web` | 8000 | http://localhost:8000 |
+| Serviço | Container           | Porta | Endereço              |
+| ------- | ------------------- | ----- | --------------------- |
+| Django  | `helpdesk-ifpb-web` | 8000  | http://localhost:8000 |
 
 - As migrations e os [dados iniciais de validação](#dados-iniciais-de-validação) rodam automaticamente na subida; não há nenhum passo manual.
 - O banco é SQLite, gravado em `/app/data/helpdesk.sqlite3` no volume `helpdesk-ifpb-dados`. Ele sobrevive a `docker compose down`; para começar do zero, use `docker compose down -v`.
 - Nenhuma variável de ambiente é obrigatória: o `docker-compose.yml` tem valores padrão. Para trocar algum, copie `.env.example` para `.env`.
+- Depois de atualizar o código (`git pull`), suba de novo com `--build`: sem ele, o Docker reaproveita a imagem antiga.
+
+### Sem Docker
+
+Com o [uv](https://docs.astral.sh/uv/getting-started/installation/) instalado (ele baixa o Python 3.13 sozinho, se for preciso):
+
+```bash
+uv sync
+uv run manage.py migrate
+uv run manage.py seed
+uv run manage.py runserver
+```
+
+O sistema fica em http://localhost:8000, com as mesmas contas de teste.
 
 ## Dados iniciais de validação
 
@@ -57,15 +123,21 @@ O comando pode rodar quantas vezes quiser: contas que já existem não têm a se
 
 Todas usam a senha **`helpdesk123`**. São contas só para demonstração, criadas no banco local.
 
-| Usuário | Nome | Papel | Situação inicial |
-| --- | --- | --- | --- |
-| `coordenador` | Marta Albuquerque | Coordenador | Fila com 7 chamados abertos |
-| `tecnico` | Bruno Lima | Técnico | 3 ordens (1 atribuída, 2 em andamento, 1 delas atrasada) |
-| `tecnico.carla` | Carla Souza | Técnico | 3 ordens (1 delas atrasada) |
-| `tecnico.diego` | Diego Rocha | Técnico | 5 ordens, **no limite** |
-| `solicitante` | Ana Martins | Solicitante | 3 chamados ativos, **no limite** |
-| `professor` | Helena Costa | Solicitante | 2 chamados ativos |
-| `prof.marcos`, `aluno.rafael`, `aluna.julia`, `aluno.lucas`, `aluna.camila` | — | Solicitante | Dão volume às listas e aos relatórios |
+| Usuário                                                                     | Nome              | Papel       | Situação inicial                                         |
+| --------------------------------------------------------------------------- | ----------------- | ----------- | -------------------------------------------------------- |
+| `coordenador`                                                               | Marta Albuquerque | Coordenador | Fila com 7 chamados abertos                              |
+| `tecnico`                                                                   | Bruno Lima        | Técnico     | 3 ordens (1 atribuída, 2 em andamento, 1 delas atrasada) |
+| `tecnico.carla`                                                             | Carla Souza       | Técnico     | 3 ordens (1 delas atrasada)                              |
+| `tecnico.diego`                                                             | Diego Rocha       | Técnico     | 5 ordens, **no limite**                                  |
+| `solicitante`                                                               | Ana Martins       | Solicitante | 3 chamados ativos, **no limite**                         |
+| `professor`                                                                 | Helena Costa      | Solicitante | 2 chamados ativos                                        |
+| `prof.marcos`, `aluno.rafael`, `aluna.julia`, `aluno.lucas`, `aluna.camila` | —                 | Solicitante | Dão volume às listas e aos relatórios                    |
+
+O painel de administração do Django (`/admin/`) não faz parte do sistema e nenhuma dessas contas entra nele.
+
+### Token de acesso
+
+Não se aplica. O sistema não tem API: tudo é feito pelas telas, com login por usuário e senha.
 
 ### Roteiros de demonstração
 
@@ -74,222 +146,56 @@ Todas usam a senha **`helpdesk123`**. São contas só para demonstração, criad
 - **Recusa 3 (US10):** entre como `tecnico`, abra em "Minhas ordens" a ordem em andamento do computador que reinicia sozinho e conclua com "Resolvido.". A conclusão é recusada com a mensagem "Descreva o serviço realizado com pelo menos 20 caracteres (a descrição tem 10)." e a ordem continua em andamento. Com uma descrição de 20 caracteres ou mais, a ordem é concluída e sai da carga do Bruno.
 - **Limite do solicitante (US1):** entre como `solicitante` e tente abrir um novo chamado. É recusado porque ela já tem 3 ativos.
 - **Cancelamento (US3):** entre como `professor` e cancele o chamado aberto do computador lento da Sala 12 do Bloco B.
+- **Produtividade (US7):** entre como `coordenador` e abra "Produtividade" no menu. O relatório já vem com os últimos 30 dias: cada técnico tem 3 ordens concluídas, o tempo médio de atendimento e 67% dentro do prazo. Mude as datas para ver outro período; data inicial depois da final é recusada.
 
-Cada roteiro também roda como teste em `tickets/tests/integration/test_seed_demo.py`.
+Os roteiros das recusas, do limite do solicitante e do cancelamento também rodam como teste em `tickets/tests/integration/test_seed_demo.py`.
 
-## Configuração do ambiente de desenvolvimento
+## As três recusas oficiais
 
-Passo a passo que **todo integrante** executa uma vez na própria máquina.
-Ele configura o uv (dependências), o pre-commit (esteira de qualidade) e a assinatura de commits por SSH (selo Verified no GitHub).
+| Recusa       | História | Regra                                                                                                                         | Onde está implementada                                                                                           | Testes                                                                                                              |
+| ------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Recusa 1** | US4      | O coordenador não atribui um chamado a um técnico que já tem 5 ordens atribuídas ou em andamento.                             | `assign_ticket` em `tickets/services.py`, com o limite em `Ticket.MAX_LOAD_PER_TECHNICIAN` (`tickets/models.py`) | `AssignTicketTests` em `tickets/tests/unit/test_services.py`; `tickets/tests/integration/test_assign_ticket.py`     |
+| **Recusa 2** | US9      | Só o técnico designado inicia o atendimento. Para outro técnico, a ordem não aparece na lista e o endereço dela responde 404. | `start_ticket` em `tickets/services.py`, com a regra em `can_start_ticket` (`tickets/policies.py`)               | `StartTicketTests` em `tickets/tests/unit/test_services.py`; `tickets/tests/integration/test_start_ticket.py`       |
+| **Recusa 3** | US10     | A conclusão exige uma descrição do serviço com pelo menos 20 caracteres, contados sem os espaços das pontas.                  | `complete_ticket` em `tickets/services.py`, com o mínimo em `Ticket.MIN_RESOLUTION_LENGTH` (`tickets/models.py`) | `CompleteTicketTests` em `tickets/tests/unit/test_services.py`; `tickets/tests/integration/test_complete_ticket.py` |
 
-### 1. Instalar o uv
+As views só mostram a mensagem de recusa; a regra fica no serviço. Os três roteiros também rodam como teste em `tickets/tests/integration/test_seed_demo.py`.
 
-Windows (PowerShell):
+## Testes e cobertura
 
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
+**Cobertura atual: 100%** (309 testes; o mínimo exigido pela esteira e pelo pipeline é 95%).
 
-Linux / macOS:
+Os testes usam o runner padrão do Django e um banco de teste próprio, criado e apagado a cada execução. Nenhum teste usa o banco do sistema. Unitários e de integração ficam separados em `tests/unit/` e `tests/integration/` dentro de cada app.
 
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
+### Com Docker
 
-**Depois da instalação, feche e abra de novo o editor (VS Code, Cursor, PyCharm) e todos os terminais.**
-Os terminais do editor herdam o PATH de quando o editor foi aberto; sem reiniciar, os hooks falham com `Executable 'uv' not found`.
-
-Conferir:
+Com o sistema rodando (`docker compose up --build`), em outro terminal:
 
 ```bash
-uv --version
+docker compose exec web python manage.py test --shuffle
 ```
 
-### 2. Clonar o projeto e instalar as dependências
+A imagem não instala as ferramentas de desenvolvimento, então o relatório de cobertura é gerado com o uv (abaixo).
 
-```bash
-git clone https://github.com/SuetoneCarneiro/help-desk-ifpb.git
-cd help-desk-ifpb
-uv sync
-```
+### Com uv (testes e cobertura)
 
-Quem já tem o repositório clonado roda `git switch main`, `git pull` e `uv sync`.
-O `uv sync` cria o `.venv` com as versões exatas do `uv.lock`; não é preciso criar venv nem usar `pip install`.
-
-Conferir:
-
-```bash
-uv run manage.py check
-uv run manage.py test
-```
-
-### 3. Instalar a esteira de pre-commit
-
-```bash
-uv run pre-commit install --install-hooks
-```
-
-A saída precisa mostrar as duas linhas abaixo:
-
-```
-pre-commit installed at .git/hooks/pre-commit
-pre-commit installed at .git/hooks/commit-msg
-```
-
-Validar (a primeira execução demora alguns minutos, porque baixa os ambientes dos hooks):
-
-```bash
-uv run pre-commit run --all-files
-```
-
-Todos os hooks devem aparecer como `Passed`.
-
-### 4. Configurar a assinatura de commits por SSH
-
-#### 4.1 Verificar se já existe uma chave SSH
-
-Windows (PowerShell): `Test-Path "$env:USERPROFILE\.ssh\id_ed25519.pub"`
-
-Linux / macOS: `ls ~/.ssh/id_ed25519.pub`
-
-Se não existir, crie uma com o e-mail da sua conta do GitHub (Enter para aceitar o caminho padrão; a senha é opcional):
-
-```bash
-ssh-keygen -t ed25519 -C "seu-email-do-github@exemplo.com"
-```
-
-#### 4.2 Configurar o git
-
-Use o mesmo e-mail que está verificado na sua conta do GitHub.
-
-Windows (PowerShell):
-
-```powershell
-git config --global user.name "SeuUsuarioGitHub"
-git config --global user.email "seu-email-do-github@exemplo.com"
-git config --global gpg.format ssh
-git config --global user.signingkey "$env:USERPROFILE\.ssh\id_ed25519.pub"
-git config --global commit.gpgsign true
-git config --global tag.gpgsign true
-```
-
-Linux / macOS:
-
-```bash
-git config --global user.name "SeuUsuarioGitHub"
-git config --global user.email "seu-email-do-github@exemplo.com"
-git config --global gpg.format ssh
-git config --global user.signingkey ~/.ssh/id_ed25519.pub
-git config --global commit.gpgsign true
-git config --global tag.gpgsign true
-```
-
-#### 4.3 Cadastrar a chave no GitHub como Signing Key
-
-1. Copie a chave pública:
-   - Windows: `Get-Content "$env:USERPROFILE\.ssh\id_ed25519.pub" | Set-Clipboard`
-   - macOS: `pbcopy < ~/.ssh/id_ed25519.pub`
-   - Linux: `cat ~/.ssh/id_ed25519.pub` e copie a saída
-2. Abra [github.com/settings/ssh/new](https://github.com/settings/ssh/new).
-3. Em **Key type**, escolha **Signing Key**, cole a chave e salve.
-
-Mesmo que a chave já esteja cadastrada como *Authentication Key*, cadastre-a **de novo** como *Signing Key*: o GitHub trata as duas como tipos diferentes.
-
-#### 4.4 Conferir o e-mail e ligar o vigilant mode
-
-- Em [github.com/settings/emails](https://github.com/settings/emails), o e-mail do `git config` precisa estar na lista e verificado.
-- Em [github.com/settings/ssh](https://github.com/settings/ssh), marque **Vigilant mode**.
-
-#### 4.5 Opcional: não digitar a senha da chave a cada commit
-
-Só é necessário se a chave tiver senha.
-
-Windows: primeiro, num PowerShell **como administrador**:
-
-```powershell
-Get-Service ssh-agent | Set-Service -StartupType Automatic
-Start-Service ssh-agent
-```
-
-Depois, num PowerShell normal:
-
-```powershell
-ssh-add "$env:USERPROFILE\.ssh\id_ed25519"
-git config --global core.sshCommand "C:/Windows/System32/OpenSSH/ssh.exe"
-git config --global gpg.ssh.program "C:/Windows/System32/OpenSSH/ssh-keygen.exe"
-```
-
-Linux / macOS:
-
-```bash
-eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/id_ed25519
-```
-
-### 5. Padrões de trabalho do time
-
-- **Branch pessoal:** `develop-<nome-sobrenome>`, por exemplo `develop-pedro-arthur` e `develop-suetone-carneiro`. O trabalho chega à `main` por pull request.
-- **Mensagens de commit** no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/), no formato `tipo: descrição`. O hook recusa o commit fora do padrão. Tipos aceitos: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
-
-  ```
-  feat: abre chamado com local, tipo e descrição
-  fix: corrige limite de chamados em aberto
-  test: cobre recusa de atribuição acima de 5 ordens
-  ```
-
-- **Dependências:** sempre com `uv add` / `uv remove` (ver [Dependências com uv](#dependências-com-uv)), com commit do `pyproject.toml` e do `uv.lock` juntos.
-- **Depois de puxar alterações de colegas**, rode `uv sync` para atualizar o ambiente.
-
-### 6. Verificação final
-
-1. Faça um commit na sua branch: os hooks devem rodar e passar.
-2. `git push -u origin <sua-branch>`.
-3. Abra o commit no GitHub e confira o selo **Verified**.
-
-### Problemas comuns
-
-| Sintoma | Causa e solução |
-| --- | --- |
-| `Executable 'uv' not found` nos hooks | O terminal ou o editor foi aberto antes de instalar o uv. Reinicie o editor por completo. |
-| `ruff format ... Failed - files were modified` | O ruff já corrigiu a formatação. Rode `git add -A` e repita o commit. |
-| `Conventional Commit ... Failed` | Mensagem fora do padrão. Use `tipo: descrição`. |
-| `cobertura de testes (relatório) ... Failed` | Cobertura abaixo de 95%. Escreva testes para as linhas listadas em `Missing`. |
-| `migrations pendentes ... Failed` | Model alterado sem migration. Rode `uv run manage.py makemigrations` e inclua o arquivo no commit. |
-| Commit aparece como **Unverified** no GitHub | A chave foi cadastrada como *Authentication* em vez de *Signing*, ou o e-mail do commit não está verificado na conta. |
-
-## Dependências com uv
-
-O projeto usa o [uv](https://docs.astral.sh/uv/) para gerenciar dependências e o ambiente virtual.
-As dependências ficam declaradas no `pyproject.toml` e travadas no `uv.lock`; os dois arquivos são versionados.
-Não existe `requirements.txt` mantido à mão.
-
-Instalação do uv (Windows / Linux e macOS):
-
-```bash
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-Instalar as dependências (cria o `.venv` com as versões exatas do `uv.lock`):
+Pré-requisito: [uv](https://docs.astral.sh/uv/getting-started/installation/) instalado. Ele baixa o Python 3.13 sozinho, se for preciso.
 
 ```bash
 uv sync
+uv run manage.py test --shuffle
 ```
 
-Rodar o projeto e os testes:
+Cobertura:
 
 ```bash
-uv run manage.py runserver
-uv run manage.py test
+uv run coverage run manage.py test --shuffle
+uv run coverage report
+uv run coverage html
 ```
 
-Adicionar ou remover dependências (atualiza `pyproject.toml` e `uv.lock` juntos):
+O `coverage report` mostra a tabela no terminal e falha se a cobertura ficar abaixo de 95%. O `coverage html` gera o relatório navegável: abra `htmlcov/index.html` no navegador.
 
-```bash
-uv add <pacote>
-uv add --dev <pacote>
-uv remove <pacote>
-```
+No GitHub, cada execução do pipeline também publica a cobertura (ver [Pipeline](#pipeline-github-actions)).
 
 ## Esteira de qualidade (pre-commit)
 
@@ -308,13 +214,13 @@ Para rodar todas as verificações manualmente:
 uv run pre-commit run --all-files
 ```
 
-| Hook | O que verifica |
-| --- | --- |
-| `ruff-check` / `ruff-format` | Lint (com correção automática) e formatação |
-| `uv-export-audit` + `pip-audit` | Vulnerabilidades nas dependências travadas |
-| `conventional-pre-commit` | Mensagem no padrão Conventional Commits (estágio `commit-msg`) |
-| `django-check` | `manage.py check` |
-| `django-migrations` | Alteração de model sem migration (`makemigrations --check`) |
+| Hook                                       | O que verifica                                                                      |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `ruff-check` / `ruff-format`               | Lint (com correção automática) e formatação                                         |
+| `uv-export-audit` + `pip-audit`            | Vulnerabilidades nas dependências travadas                                          |
+| `conventional-pre-commit`                  | Mensagem no padrão Conventional Commits (estágio `commit-msg`)                      |
+| `django-check`                             | `manage.py check`                                                                   |
+| `django-migrations`                        | Alteração de model sem migration (`makemigrations --check`)                         |
 | `cobertura-testes` / `cobertura-relatorio` | Testes com `--shuffle` e cobertura mínima de 95% (`fail_under` no `pyproject.toml`) |
 
 **Por que o pip-audit lê um arquivo exportado, e não o `pyproject.toml`:** o pip-audit não lê o `uv.lock`, e apontado para `.` ele audita as faixas de versão declaradas no `pyproject.toml`, não as versões que o `uv sync` realmente instala.
@@ -328,10 +234,10 @@ Separar em `coverage run` e `coverage report` mantém o mesmo efeito em Windows,
 
 O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda a cada `push` (em qualquer branch) e a cada `pull_request`, com dois jobs:
 
-| Job | O que faz |
-| --- | --- |
+| Job                             | O que faz                                                                                                                                                                                                                         |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Esteira, testes e cobertura** | Instala Python e uv, roda `uv sync --locked`, `pre-commit run --all-files`, os testes com `coverage run manage.py test --shuffle`, os testes de novo em ordem invertida (`--reverse`) e o `coverage report` (falha abaixo de 95%) |
-| **Mensagens de commit** | Valida cada mensagem de commit recebida no push ou no PR com o hook `conventional-pre-commit` |
+| **Mensagens de commit**         | Valida cada mensagem de commit recebida no push ou no PR com o hook `conventional-pre-commit`                                                                                                                                     |
 
 No passo do pre-commit, os hooks `cobertura-testes` e `cobertura-relatorio` são pulados (`SKIP`) porque o passo seguinte roda exatamente os mesmos comandos uma única vez e gera os relatórios publicados.
 
@@ -339,7 +245,7 @@ No passo do pre-commit, os hooks `cobertura-testes` e `cobertura-relatorio` são
 
 **Senhas nos testes:** a suíte roda com um runner próprio ([`config/test_runner.py`](config/test_runner.py)) que troca o hasher de senha por um rápido (MD5) só durante os testes. Sem ele, cada usuário criado e cada login nos testes custam 1 milhão de iterações do PBKDF2, e a suíte leva minutos em vez de segundos. O sistema, o `seed` e o Docker continuam com o hasher padrão do Django; o teste `accounts/tests/unit/test_password_hasher.py` confere as duas coisas.
 
-**Onde ver a cobertura:** na página da execução no GitHub (aba *Actions*), o *Summary* mostra a tabela de cobertura, e o artefato `cobertura` traz o relatório HTML (`htmlcov/`) e o `coverage.xml`.
+**Onde ver a cobertura:** na página da execução no GitHub (aba _Actions_), o _Summary_ mostra a tabela de cobertura, e o artefato `cobertura` traz o relatório HTML (`htmlcov/`) e o `coverage.xml`.
 
 ### Como o pipeline valida as mensagens de commit
 
@@ -354,6 +260,10 @@ Por isso o job **Mensagens de commit** faz a validação à parte:
 3. Lista os commits do intervalo com `git log --no-merges --format=%H <intervalo>`. Os merge commits ficam de fora porque são gerados pelo próprio GitHub ("Merge pull request #N ...").
 4. Para cada commit, grava a mensagem (`git log -1 --format=%B`) em um arquivo e o passa ao validador:
    `uv run pre-commit run conventional-pre-commit --hook-stage commit-msg --commit-msg-filename <arquivo>`.
-5. Lista no *Summary* cada commit como aprovado ou recusado e faz o job falhar se ao menos uma mensagem estiver fora do padrão.
+5. Lista no _Summary_ cada commit como aprovado ou recusado e faz o job falhar se ao menos uma mensagem estiver fora do padrão.
 
 Ao fazer merge de PR com **Squash and merge**, o título do PR vira a mensagem do commit; ele também precisa seguir o padrão `tipo: descrição`.
+
+## Para quem desenvolve
+
+O passo a passo para configurar o ambiente de desenvolvimento (uv, pre-commit, assinatura de commits por SSH e padrões do time) está em [`docs/contribuindo.md`](docs/contribuindo.md).
