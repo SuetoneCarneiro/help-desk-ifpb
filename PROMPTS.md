@@ -339,3 +339,17 @@ A tela reutiliza o componente de status e a consulta visible_to do backend.
 Os testes de integração cobrem os seis status, os links para o detalhe,
 os motivos de recusa e cancelamento e o retorno 404 quando outro
 solicitante tenta acessar o chamado pelo endereço.
+
+## 2026-12-07 — Pedro Arthur de Holanda Nery — Visão geral de chamados e atrasos (PA11)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Desenvolver a visão geral dos chamados do campus para o coordenador,
+> com responsáveis, prazos, destaque de atrasos e filtros por status e técnico.
+
+Resultado: aceito. Conferi os dados da tabela com o detalhe do chamado,
+o destaque dos prazos vencidos, a combinação dos filtros e a consulta
+por “Sem técnico”. O teste de integração verifica que a contagem de
+atrasados do campus permanece correta quando o filtro retorna um chamado
+ou nenhum resultado.

@@ -1,0 +1,53 @@
+.content > .overview-filters {
+  max-width: none;
+  margin-bottom: 1.75rem;
+}
+
+.overview-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0 var(--gap);
+}
+
+.overview-fields .field {
+  min-width: 0;
+}
+
+.overview-check,
+.overview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.overview-check label {
+  margin: 0;
+}
+
+.overview-actions {
+  margin-top: 1rem;
+}
+
+.overview-table {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.overview-table th[scope="row"] {
+  background: var(--surface);
+}
+
+.overview-table time {
+  white-space: nowrap;
+}
+
+.overview-table tr:has([data-status="atrasado"]) > :first-child {
+  box-shadow: inset 4px 0 #a53030;
+}
+
+.overview-table tr:has([data-status="atrasado"]) time {
+  color: #872828;
+  font-weight: 700;
+}
