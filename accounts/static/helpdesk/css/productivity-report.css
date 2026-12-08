@@ -1,0 +1,35 @@
+.report-dates,
+.report-charts {
+  display: grid;
+  gap: var(--gap);
+}
+
+.report-dates {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.report-charts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  margin-block: 1rem 1.5rem;
+}
+
+.report-charts figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.report-charts figcaption {
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+
+.report-no-rate {
+  grid-column: span 2;
+  color: var(--muted);
+}
+
+.report-period ~ .table-scroll caption {
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 700;
+}

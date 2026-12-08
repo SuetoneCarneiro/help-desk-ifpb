@@ -129,3 +129,22 @@ class ConcluirAtendimentoTests(TestCase):
                     reverse("tickets:detail", args=[ticket.pk])
                 ).content.decode()
                 self.assertEqual(self.url(ticket) in html, aparece)
+
+    def test_corrige_descricao_apos_alerta_e_confere_solucao_no_detalhe(self):
+        ticket = self.ordem()
+        resposta = self.concluir(ticket, DEZENOVE)
+        mensagem = RECUSA_3.format(n=19)
+        self.assertContains(
+            resposta,
+            f'<div class="alert alert-error" role="alert">{mensagem}</div>',
+            html=True,
+        )
+        self.assertEqual(resposta.context["form"]["resolution"].value(), DEZENOVE)
+        self.assert_inalterada(ticket)
+
+        resposta = self.concluir(ticket, VINTE, follow=True)
+        self.assertContains(resposta, f"Ordem #{ticket.pk} concluída.")
+        self.assertNotContains(resposta, self.url(ticket))
+        detalhe = self.client.get(reverse("tickets:detail", args=[ticket.pk]))
+        self.assertContains(detalhe, Status.CONCLUIDO.label)
+        self.assertContains(detalhe, VINTE)
