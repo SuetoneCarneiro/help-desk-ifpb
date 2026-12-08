@@ -156,7 +156,7 @@ def ticket_assign(request, pk):
         messages.error(request, "Só chamados abertos podem ser atribuídos.")
         return redirect("tickets:detail", pk=ticket.pk)
 
-    form = TicketAssignForm(request.POST or None)
+    form = TicketAssignForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         try:
             ticket = services.assign_ticket(
@@ -310,7 +310,7 @@ def ticket_complete(request, pk):
         messages.error(request, "Só é possível concluir ordens em andamento.")
         return redirect("tickets:detail", pk=ticket.pk)
 
-    form = TicketCompleteForm(request.POST or None)
+    form = TicketCompleteForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         try:
             services.complete_ticket(

@@ -340,11 +340,15 @@ Os testes de integração cobrem os seis status, os links para o detalhe,
 os motivos de recusa e cancelamento e o retorno 404 quando outro
 solicitante tenta acessar o chamado pelo endereço.
 
+## 2026-12-07 — Pedro Arthur de Holanda Nery — integração das telas com o backend (PA17)
 ## 2026-12-07 — Pedro Arthur de Holanda Nery — responsividade, feedback e acessibilidade (PA16)
 
 Ferramenta: ChatGPT.
 
 Prompt (resumo):
+> Validar a integração das telas Django com o backend, incluindo autenticação, operações sobre chamados, mensagens de validação e os fluxos dos três papéis.
+
+Resultado: aceito com ajustes na atribuição e na conclusão para exibir os erros de campos obrigatórios quando o POST chega vazio. Validei o fluxo de um chamado da abertura até o relatório. O teste usa três sessões independentes e envia os formulários com os tokens CSRF obtidos nas páginas.
 > Ajustar as telas para celular, tablet e desktop, padronizar mensagens e estados vazios, conferir os rótulos dos campos e evitar envios duplicados durante uma requisição.
 
 Resultado: aceito. Conferi o layout em diferentes larguras, a navegação por teclado e as mensagens dos formulários. Na conclusão do atendimento, o segundo envio foi bloqueado durante a requisição e consegui corrigir a descrição após a Recusa 3.
