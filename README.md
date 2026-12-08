@@ -19,7 +19,7 @@ Trabalho final da disciplina de Desenvolvimento Rápido de Aplicações (RAD), c
 
 ## Escopo
 
-As dez histórias de usuário estão implementadas e foram revisadas pelo time (TEAM02). **Nenhuma história ficou sem implementar.** A revisão, critério por critério, está em [`docs/revisao-team02-historias.md`](docs/revisao-team02-historias.md), e a validação final do ambiente para a entrega (clone novo, Docker do zero, testes, pipeline e assinaturas) está em [`docs/validacao-pl21-entrega.md`](docs/validacao-pl21-entrega.md).
+As dez histórias de usuário estão implementadas e foram revisadas pelo time (TEAM02). **Nenhuma história ficou sem implementar.** A revisão, critério por critério, está em [`docs/revisao-team02-historias.md`](docs/revisao-team02-historias.md); a integração de ponta a ponta entre telas, serviços e permissões está em [`docs/revisao-team01-integracao.md`](docs/revisao-team01-integracao.md) (TEAM01); e a validação final do ambiente para a entrega (clone novo, Docker do zero, testes, pipeline e assinaturas) está em [`docs/validacao-pl21-entrega.md`](docs/validacao-pl21-entrega.md).
 
 | História                                      | Papel       | Onde fica                                | Na apresentação |
 | --------------------------------------------- | ----------- | ---------------------------------------- | --------------- |
