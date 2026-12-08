@@ -340,6 +340,38 @@ Os testes de integração cobrem os seis status, os links para o detalhe,
 os motivos de recusa e cancelamento e o retorno 404 quando outro
 solicitante tenta acessar o chamado pelo endereço.
 
+## 2026-12-07 — Pedro Arthur de Holanda Nery — dashboard do técnico (PA13)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Criar o painel do técnico com indicadores de ordens atribuídas, em andamento e concluídas. Exibir as próprias ordens pendentes com prioridade, prazo e acesso ao detalhe, seguindo a ordenação do backend.
+
+Resultado: aceito. Conferi os indicadores no navegador, comparei a sequência das pendências com a página Minhas ordens e validei o acesso ao detalhe. O teste de integração também verifica que ordens de outro técnico e ordens concluídas ficam fora da tabela de pendências.
+
+## 2026-12-07 — Pedro Arthur de Holanda Nery — relatório de produtividade (PA12)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Criar a tela de produtividade do coordenador com filtros de data inicial e final, gráficos comparativos, tabela por técnico e mensagem quando não houver dados no período. Usar os indicadores calculados pelo backend.
+
+Resultado: aceito. Validei no navegador a seleção do período, a correspondência entre gráficos e tabela, a mensagem para período sem conclusões e o erro para datas invertidas.
+
+## 2026-12-07 — Pedro Arthur de Holanda Nery — Visão geral de chamados e atrasos (PA11)
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Desenvolver a visão geral dos chamados do campus para o coordenador,
+> com responsáveis, prazos, destaque de atrasos e filtros por status e técnico.
+
+Resultado: aceito. Conferi os dados da tabela com o detalhe do chamado,
+o destaque dos prazos vencidos, a combinação dos filtros e a consulta
+por “Sem técnico”. O teste de integração verifica que a contagem de
+atrasados do campus permanece correta quando o filtro retorna um chamado
+ou nenhum resultado.
+
 ## 2026-12-07 — Pedro Arthur de Holanda Nery — início do atendimento (PA14)
 
 Ferramenta: ChatGPT.

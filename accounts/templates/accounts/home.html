@@ -4,7 +4,7 @@
 
 {% block extra_head %}
   {{ block.super }}
-  {% if user.is_solicitante or user.is_coordenador %}
+  {% if user.is_authenticated %}
     <link rel="stylesheet" href="{% static 'helpdesk/css/requester-dashboard.css' %}">
   {% endif %}
   {% if user.is_coordenador %}
@@ -25,15 +25,18 @@
   {% elif user.is_coordenador %}
     {% include "accounts/partials/coordinator_dashboard.html" %}
   {% elif user.is_tecnico %}
-    <section class="card">
-      <h2>Atendimento técnico</h2>
-      <p>Seu papel é atender as ordens atribuídas a você e registrar como cada problema foi resolvido.</p>
-      <dl>
-        <dt>Atribuídas</dt><dd>{{ technician_summary.assigned }}</dd>
-        <dt>Em andamento</dt><dd>{{ technician_summary.in_progress }}</dd>
-        <dt>Concluídas</dt><dd>{{ technician_summary.completed }}</dd>
+    <section aria-labelledby="tech-summary">
+      <h2 id="tech-summary">Atendimento técnico</h2>
+      <dl class="dashboard-metrics">
+        <div><dt>Atribuídas</dt><dd>{{ technician_summary.assigned }}</dd></div>
+        <div><dt>Em andamento</dt><dd>{{ technician_summary.in_progress }}</dd></div>
+        <div><dt>Concluídas</dt><dd>{{ technician_summary.completed }}</dd></div>
       </dl>
-      <a class="button" href="{% url 'tickets:orders' %}">Ver minhas ordens</a>
+    </section>
+    <section class="dashboard-recent" aria-labelledby="tech-orders">
+      <h2 id="tech-orders">Ordens pendentes</h2>
+      {% include "tickets/partials/order_table.html" %}
+      <p><a href="{% url 'tickets:orders' %}">Ver minhas ordens</a></p>
     </section>
   {% endif %}
 {% endblock %}

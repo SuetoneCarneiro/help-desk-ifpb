@@ -24,9 +24,11 @@ def home(request):
         ).order_by("-created_at", "-pk")[:5]
 
     if request.user.is_tecnico:
-        context["technician_summary"] = Ticket.objects.visible_to(
-            request.user
-        ).aggregate(
+        orders = Ticket.objects.visible_to(request.user)
+        context["order_list"] = orders.for_technician_queue().select_related(
+            "location", "category"
+        )
+        context["technician_summary"] = orders.aggregate(
             assigned=Count("pk", filter=Q(status=Ticket.Status.ATRIBUIDO)),
             in_progress=Count("pk", filter=Q(status=Ticket.Status.EM_ANDAMENTO)),
             completed=Count("pk", filter=Q(status=Ticket.Status.CONCLUIDO)),

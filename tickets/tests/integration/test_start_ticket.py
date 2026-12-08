@@ -71,6 +71,25 @@ class IniciarAtendimentoTests(TestCase):
         self.assertNotContains(response, self.url(ticket))
         self.assertContains(self.client.get(self.detalhe(ticket)), horario)
 
+    def test_inicio_pelo_painel_mantem_horario_e_acoes_nas_duas_listas(self):
+        from django.utils import timezone
+
+        ticket = self.ordem()
+        painel = reverse("accounts:home")
+        self.assertContains(self.client.get(painel), self.url(ticket))
+        response = self.client.post(self.url(ticket), {"next": painel}, follow=True)
+        self.assertRedirects(response, painel)
+        ticket.refresh_from_db()
+        horario = timezone.localtime(ticket.started_at).strftime("%d/%m/%Y %H:%M")
+        for pagina in (painel, reverse("tickets:orders")):
+            with self.subTest(pagina=pagina):
+                response = self.client.get(pagina)
+                self.assertContains(response, horario)
+                self.assertNotContains(response, self.url(ticket))
+                self.assertContains(
+                    response, reverse("tickets:complete", args=[ticket.pk])
+                )
+
     def test_recusa_2_orienta_o_tecnico_sem_identificar_a_ordem(self):
         ticket = self.ordem()
         self.client.force_login(self.joao)
