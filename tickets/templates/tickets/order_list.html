@@ -14,38 +14,5 @@
   <h1>Minhas ordens</h1>
   <p>Ordens atribuídas a você ou em andamento, da mais urgente para a menos urgente e, na mesma prioridade, pelo prazo.</p>
 
-  {% if order_list %}
-    <div class="table-scroll" role="region" aria-label="Minhas ordens" tabindex="0">
-    <table>
-      <thead>
-        <tr>
-          <th>Nº</th><th>Descrição</th><th>Local</th><th>Equipamento</th>
-          <th>Prioridade</th><th>Prazo</th><th>Status</th><th>Ação</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for ticket in order_list %}
-          <tr>
-            <td><a href="{% url 'tickets:detail' ticket.pk %}">#{{ ticket.pk }}</a></td>
-            <td>{{ ticket.description|truncatechars:80 }}</td>
-            <td>{{ ticket.location }}</td>
-            <td>{{ ticket.category }}</td>
-            <td>{{ ticket.get_priority_display }}</td>
-            <td>{{ ticket.due_at|date:"d/m/Y H:i"|default:"—" }}</td>
-            <td>{% include "components/status.html" with ticket=ticket only %}</td>
-            <td>
-              {% if ticket.is_startable %}
-                {% include "tickets/partials/start_form.html" with ticket=ticket next=request.path %}
-              {% elif ticket.is_completable %}
-                <a href="{% url 'tickets:complete' ticket.pk %}">Concluir</a>
-              {% endif %}
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    </div>
-  {% else %}
-    <p>Você não tem ordens pendentes.</p>
-  {% endif %}
+  {% include "tickets/partials/order_table.html" %}
 {% endblock %}

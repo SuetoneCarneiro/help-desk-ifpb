@@ -116,3 +116,24 @@ class MinhasOrdensTests(TestCase):
                 self.client.force_login(user)
                 response = self.client.get(reverse("accounts:home"))
                 self.assertNotContains(response, f'href="{URL}"')
+
+    def test_painel_renderiza_links_das_proprias_pendencias_na_ordem_da_fila(self):
+        tarde = self.ordem(horas=48)
+        cedo = self.ordem(horas=4)
+        urgente = self.ordem(priority=Priority.URGENTE, horas=72)
+        concluida = self.ordem(Status.CONCLUIDO)
+        alheia = self.ordem(tecnico=self.joao)
+
+        response = self.client.get(reverse("accounts:home"))
+        html = response.content.decode()
+
+        def link(ticket):
+            return f'href="{reverse("tickets:detail", args=[ticket.pk])}"'
+
+        posicoes = [html.index(link(ticket)) for ticket in (urgente, cedo, tarde)]
+        self.assertEqual(posicoes, sorted(posicoes))
+        self.assertNotContains(response, link(alheia))
+        self.assertNotContains(response, link(concluida))
+        self.assertContains(response, urgente.get_priority_display())
+        prazo = timezone.localtime(urgente.due_at).strftime("%d/%m/%Y %H:%M")
+        self.assertContains(response, prazo)
