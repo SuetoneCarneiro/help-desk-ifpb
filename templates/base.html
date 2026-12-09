@@ -31,7 +31,7 @@
           <div class="account">
             <strong>{{ user.get_full_name|default:user.username }}</strong>
             <span>{{ user.get_role_display }}</span>
-            <form method="post" action="{% url 'accounts:logout' %}">
+            <form method="post" action="{% url 'accounts:logout' %}" data-immediate-submit>
               {% csrf_token %}
               <button class="logout" type="submit">Sair</button>
             </form>
@@ -48,6 +48,9 @@
     {% endif %}
 
     <main id="conteudo" class="content" tabindex="-1">
+      <div id="content-loader" role="status" aria-label="Carregando conteúdo" hidden>
+        <span class="loading-bars" aria-hidden="true"></span>
+      </div>
       {% for message in messages %}
         {% include "components/alert.html" with text=message level=message.level_tag only %}
       {% endfor %}

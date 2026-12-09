@@ -281,3 +281,159 @@ form[aria-busy="true"] button[type="submit"] { cursor: progress; }
   .content .button, .content button, .menu-toggle, .logout { min-height: 2.75rem; }
   .modal-body { padding: 1rem; }
 }
+
+/* Painel do técnico e página Minhas ordens. */
+.technician-orders {
+  overflow-wrap: normal;
+}
+
+.technician-orders th,
+.technician-orders a,
+.technician-orders button,
+.technician-orders time,
+.technician-orders .order-deadline {
+  white-space: nowrap;
+}
+
+.technician-orders td {
+  vertical-align: middle;
+}
+
+.technician-orders td:nth-child(2) {
+  min-width: 13rem;
+  overflow-wrap: anywhere;
+}
+
+.technician-orders small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+}
+
+.technician-orders th:first-child,
+.technician-orders td:first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.technician-orders td:first-child a {
+  display: inline-block;
+  width: max-content;
+  font-variant-numeric: tabular-nums;
+}
+
+.content .technician-orders .inline-form button[type="submit"] {
+  width: max-content;
+  white-space: nowrap;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  border-radius: 0.4rem;
+}
+
+.technician-orders th:first-child,
+.technician-orders td:first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.technician-orders td:first-child a {
+  display: inline-block;
+  width: max-content;
+  font-variant-numeric: tabular-nums;
+}
+
+.content .technician-orders .inline-form button[type="submit"] {
+  width: max-content;
+  white-space: nowrap;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  border-radius: 0.4rem;
+}
+
+.submit-feedback {
+  display: grid;
+  width: fit-content;
+  gap: .2rem;
+  padding: .85rem 1rem .55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .875rem;
+}
+
+.campus-loader {
+  position: relative;
+  width: max-content;
+  color: var(--brand);
+  font: bold 17px/1.4 monospace;
+  white-space: pre;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .campus-loader::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    width: .55ch;
+    height: .35rem;
+    background: currentColor;
+    animation: campus-marker 3s linear forwards;
+  }
+
+  .campus-loader::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 100%;
+    border-top: 4px solid var(--brand);
+    background: var(--surface);
+    animation: campus-reveal 3s steps(16, end) forwards;
+  }
+
+  @keyframes campus-marker {
+    0% { left: 0; }
+    75%, 100% { left: calc(100% - .55ch); }
+  }
+
+  @keyframes campus-reveal {
+    0% { width: 100%; }
+    75%, 100% { width: 0; }
+  }
+}
+
+.content.is-loading > :not(#content-loader, header, h1) {
+  display: none;
+}
+
+#content-loader {
+  display: grid;
+  place-items: center;
+  min-height: 45vh;
+}
+
+#content-loader[hidden] { display: none; }
+
+.loading-bars {
+  width: 85px;
+  height: 50px;
+  --g1: conic-gradient(from 90deg at left 3px top 3px, transparent 90deg, var(--brand) 0);
+  --g2: conic-gradient(from -90deg at bottom 3px right 3px, transparent 90deg, var(--brand) 0);
+  background-image: var(--g1), var(--g1), var(--g1), var(--g2), var(--g2), var(--g2);
+  background-position: left, center, right;
+  background-size: 25px 50%;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading-bars { animation: loading-bars 1s infinite; }
+}
+
+@keyframes loading-bars {
+  0%, 100% { background-size: 25px 50%, 25px 50%, 25px 50%; }
+  25% { background-size: 25px 100%, 25px 50%, 25px 50%; }
+  50% { background-size: 25px 50%, 25px 100%, 25px 50%; }
+  75% { background-size: 25px 50%, 25px 50%, 25px 100%; }
+}

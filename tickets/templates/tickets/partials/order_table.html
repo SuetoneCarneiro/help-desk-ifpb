@@ -1,6 +1,6 @@
 {% if order_list %}
     <div class="table-scroll" role="region" aria-label="Minhas ordens" tabindex="0">
-    <table>
+    <table class="technician-orders">
       <thead>
         <tr>
           <th scope="col">Nº</th><th scope="col">Descrição</th><th scope="col">Local</th><th scope="col">Equipamento</th>
@@ -15,7 +15,7 @@
             <td>{{ ticket.location }}</td>
             <td>{{ ticket.category }}</td>
             <td>{{ ticket.get_priority_display }}</td>
-            <td>{{ ticket.due_at|date:"d/m/Y H:i"|default:"—" }}</td>
+            <td class="order-deadline">{{ ticket.due_at|date:"d/m/Y H:i"|default:"—" }}</td>
             <td>
               {% include "components/status.html" with ticket=ticket only %}
               {% if ticket.started_at %}

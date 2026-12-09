@@ -452,3 +452,12 @@ Prompt:
 
 Resultado: aceito como veio — nenhuma correção de código; a PA17 e a suíte já cobriam a integração de ponta a ponta.
 Nenhuma alteração de código: a PA17 (PR #39) e a suíte já cobriam a integração. Conferidos o fluxo com três sessões e CSRF (`test_integracao_telas`), o fluxo US1→US4→US9→US10→US7 (`test_fluxo_completo`), a matriz de autorização (PL15), os roteiros do seed e os painéis com dados reais. Registro em `docs/revisao-team01-integracao.md`.
+
+## 2026-12-09 — Pedro Arthur de Holanda Nery — ajustes visuais e de carregamento
+
+Ferramenta: ChatGPT.
+
+Prompt (resumo):
+> Compactar o botão Iniciar atendimento, manter o número da ordem em uma linha e ajustar as animações de envio e abertura das telas. Preservar a sidebar durante o carregamento e permitir saída imediata.
+
+Resultado: aceito com ajustes após testar no navegador. A tabela do técnico mantém o número inteiro e o botão compacto. Nos formulários, “IFPB João Pessoa” aparece em verde por três segundos. Na abertura das telas, três barras aparecem por dois segundos na área de conteúdo. O botão Sair envia o logout imediatamente.
